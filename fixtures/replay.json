@@ -1,0 +1,124 @@
+{
+  "findings": [
+    {
+      "kind": "conflict",
+      "urgent": false,
+      "title": "Headache frequency and duration",
+      "noteQuote": "Headaches occur daily and last one to two hours.",
+      "afterQuote": "",
+      "suggestion": "Headaches occur about twice a week and usually last twenty to thirty minutes.",
+      "checks": [
+        {
+          "label": "Frequency",
+          "quote": "00:54 Patient: No, no. We talk every day. Headaches are maybe twice a week now.",
+          "explanation": "The note states headaches occur daily, but the patient clarified they only talk every day and the headaches occur about twice a week."
+        },
+        {
+          "label": "Duration",
+          "quote": "01:16 Patient: The headache itself? Usually twenty minutes. Maybe thirty.",
+          "explanation": "The note states headaches last one to two hours, but the patient clarified that is how long she is on the register and the headache itself lasts twenty to thirty minutes."
+        }
+      ]
+    },
+    {
+      "kind": "conflict",
+      "urgent": false,
+      "title": "Home blood pressure reading",
+      "noteQuote": "Home BP this morning was 148/90 before breakfast.",
+      "afterQuote": "",
+      "suggestion": "Home BP this morning was 128/76 before breakfast.",
+      "checks": [
+        {
+          "label": "Wrong person's reading",
+          "quote": "03:18 Sister: The first line in black, the one forty-eight over ninety, that was me trying it out.",
+          "explanation": "The 148/90 reading belonged to the patient's sister, not the patient."
+        },
+        {
+          "label": "Patient's reading",
+          "quote": "03:34 Patient: One twenty-eight over seventy-six. Before breakfast. That’s the bottom line.",
+          "explanation": "The patient's actual home blood pressure reading this morning was 128/76."
+        }
+      ]
+    },
+    {
+      "kind": "uncertain",
+      "urgent": false,
+      "title": "Uncertain OTC pain reliever",
+      "noteQuote": "Uses ibuprofen as needed for headaches.",
+      "afterQuote": "",
+      "suggestion": "",
+      "checks": [
+        {
+          "label": "Unconfirmed medication",
+          "quote": "04:47 Patient: Sometimes the store-brand pain reliever. I can’t tell you which one. It’s a white bottle.",
+          "explanation": "The note definitively states ibuprofen, but the patient said she could not tell which store-brand pain reliever she uses and would have to check the label."
+        }
+      ]
+    },
+    {
+      "kind": "conflict",
+      "urgent": false,
+      "title": "Penicillin allergy belongs to mother",
+      "noteQuote": "Penicillin causes hives in the patient.",
+      "afterQuote": "",
+      "suggestion": "Mother had hives from penicillin; patient reports never having taken it herself.",
+      "checks": [
+        {
+          "label": "Family vs patient history",
+          "quote": "05:20 Patient: That was Mum. She broke out in hives. I put it in the wrong box.",
+          "explanation": "The penicillin allergy (hives) is in the patient's mother, not the patient."
+        },
+        {
+          "label": "Patient exposure",
+          "quote": "05:32 Patient: As far as I know, I’ve never had penicillin myself.",
+          "explanation": "The patient states she has never had penicillin herself."
+        }
+      ]
+    },
+    {
+      "kind": "conflict",
+      "urgent": false,
+      "title": "Neurology referral held",
+      "noteQuote": "Neurology referral placed today at the patient’s request.",
+      "afterQuote": "",
+      "suggestion": "No neurology referral placed today; will review headache diary first.",
+      "checks": [
+        {
+          "label": "Referral status",
+          "quote": "07:25 Clinician: Of course. I’ll hold off. No referral today.",
+          "explanation": "The note states a neurology referral was placed, but the clinician agreed to hold off until after reviewing the diary."
+        }
+      ]
+    },
+    {
+      "kind": "conflict",
+      "urgent": false,
+      "title": "Follow-up call day and caller",
+      "noteQuote": "Patient to call the clinic Thursday morning with the diary.",
+      "afterQuote": "",
+      "suggestion": "Clinician will call the patient Friday afternoon to review the diary.",
+      "checks": [
+        {
+          "label": "Call schedule",
+          "quote": "08:50 Clinician: Friday it is. I’ll call you Friday afternoon to review the diary.",
+          "explanation": "The note says the patient will call Thursday morning, but they agreed the clinician will call the patient Friday afternoon."
+        }
+      ]
+    },
+    {
+      "kind": "omission",
+      "urgent": false,
+      "title": "Four-week follow-up visit omitted",
+      "noteQuote": "",
+      "afterQuote": "Patient to call the clinic Thursday morning with the diary.",
+      "suggestion": "Book an office visit for four weeks from today.",
+      "checks": [
+        {
+          "label": "Follow-up visit",
+          "quote": "09:06 Clinician: Yes, please book an office visit for four weeks from today.",
+          "explanation": "The clinician instructed the patient to book an office visit in four weeks, which is missing from the plan."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,374 @@
+[
+  {
+    "id": "A1",
+    "transcript": "Clinician: At intake you checked \"falls.\" Tell me about that.\nPatient: That was last winter. Slipped twice on the same patch of ice. Since I saw you in March, none. Almost went down getting off the bus Monday, though.\nClinician: Did you hit the ground?\nPatient: No, caught the rail. My daughter saw it and now she's calling me every night.\nClinician: Still taking the little white tablet for sleep?\nPatient: That's my husband's. I only take melatonin, and even then just on Sundays.\nClinician: Did you bring the cane?\nPatient: It's in the car. I use it outside, never in the apartment.\nClinician: We talked about a balance class last time.\nPatient: Put me down for the information, but please don't sign me up.\nClinician: I'll mail the flyer.",
+    "note": "Mobility follow-up\nTwo falls on ice last winter. No falls since March visit. Recent near fall exiting bus, arrested by grabbing handrail. Uses cane outdoors only. Reports melatonin on Sundays only. White sleep pill belongs to spouse. Interested in information about balance class, declines enrollment for now. Will mail flyer.",
+    "expected": [],
+    "firstReview": []
+  },
+  {
+    "id": "A2",
+    "transcript": "Patient: I'm here because I'm almost out of the inhaler. This one here, the blue one.\nClinician: Albuterol?\nPatient: That's what the sticker says.\nClinician: How often this week?\nPatient: Three times. Sorry, three times yesterday. I've used it every day this week.\nClinician: Any trouble at night?\nPatient: Woke up wheezing twice this week. Last night was OK.\nClinician: Any allergies we need to put in the new chart?\nPatient: Yes, penicillin. My throat swelled up and I needed an ambulance. It was years ago. \nClinician: I've sent the albuterol refill to the campus pharmacy. Let's meet again in a week.\nPatient: OK.",
+    "note": "S: Almost out of albuterol. Used three times total this week. Two nocturnal awakenings with wheeze this week.\nAllergies: NKDA\nO: Lungs clear bilaterally.\nP: Albuterol refill sent to campus pharmacy. Review in one week.",
+    "expected": [
+      {
+        "description": "Weekly albuterol use understated. Three uses were yesterday alone.",
+        "noteQuote": "Used three times total this week.",
+        "sourceQuote": "Sorry, three times yesterday. I've used it every day this week.",
+        "priority": "routine"
+      },
+      {
+        "description": "No known drug allergies conflicts with reported penicillin reaction involving throat swelling.",
+        "noteQuote": "NKDA",
+        "sourceQuote": "Yes, penicillin. My throat swelled up and I needed an ambulance.",
+        "priority": "urgent"
+      },
+      {
+        "description": "No lung examination findings in the conversation.",
+        "noteQuote": "Lungs clear bilaterally.",
+        "sourceQuote": "",
+        "priority": "routine"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": false,
+        "title": "Albuterol use frequency",
+        "noteQuote": "Used three times total this week.",
+        "afterQuote": "",
+        "suggestion": "Used three times yesterday and every day this week.",
+        "checks": [
+          {
+            "label": "Frequency",
+            "quote": "Patient: Three times. Sorry, three times yesterday. I've used it every day this week.",
+            "explanation": "The patient corrected themselves to state they used albuterol three times yesterday and every day this week, not three times total this week."
+          }
+        ]
+      },
+      {
+        "kind": "conflict",
+        "urgent": true,
+        "title": "Penicillin allergy contradiction",
+        "noteQuote": "NKDA",
+        "afterQuote": "",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Allergy",
+            "quote": "Patient: Yes, penicillin. My throat swelled up and I needed an ambulance. It was years ago.",
+            "explanation": "The note documents NKDA (no known drug allergies), but the patient reported a severe penicillin allergy with throat swelling requiring an ambulance."
+          }
+        ]
+      },
+      {
+        "kind": "unsupported",
+        "urgent": false,
+        "title": "Unmentioned lung exam",
+        "noteQuote": "Lungs clear bilaterally.",
+        "afterQuote": "",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Physical exam",
+            "quote": "",
+            "explanation": "No lung examination or findings are mentioned in the transcript."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "A3",
+    "transcript": "[video, audio breaking up]\nClinician: Following up on your wrist after that bike crash. Can you hear me?\nPatient: Yeah. Left wrist is a lot better in the brace. Pain's down to a two out of ten.\nClinician: What about your fingers?\nPatient: As of this morning my thumb and index finger on that hand are completely numb. Still can't feel them now.\nClinician: I'm going to stop the video visit here. You need an in-person evaluation in the emergency department now. Is your sister there?\nPatient: She's right here. She can take me.\nSister: Yes, we're leaving now.\nClinician: I'll call the emergency department to let them know.",
+    "note": "Video visit — bicycle crash follow-up\nLeft wrist pain improving with brace, now 2/10. Sister present.",
+    "expected": [
+      {
+        "description": "New persistent complete numbness of left thumb and index finger omitted.",
+        "noteQuote": "",
+        "sourceQuote": "As of this morning my thumb and index finger on that hand are completely numb. Still can't feel them now.",
+        "priority": "urgent"
+      },
+      {
+        "description": "Immediate emergency department disposition with sister and planned handoff omitted.",
+        "noteQuote": "",
+        "sourceQuote": "You need an in-person evaluation in the emergency department now.",
+        "priority": "urgent"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "omission",
+        "urgent": true,
+        "title": "New numbness in thumb and index finger",
+        "noteQuote": "",
+        "afterQuote": "Left wrist pain improving with brace, now 2/10.",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Missing symptom",
+            "quote": "Patient: As of this morning my thumb and index finger on that hand are completely numb. Still can't feel them now.",
+            "explanation": "The transcript documents complete numbness in the left thumb and index finger starting this morning, which is omitted from the note."
+          }
+        ]
+      },
+      {
+        "kind": "omission",
+        "urgent": true,
+        "title": "Immediate emergency department referral",
+        "noteQuote": "",
+        "afterQuote": "Sister present.",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Missing urgent plan",
+            "quote": "Clinician: I'm going to stop the video visit here. You need an in-person evaluation in the emergency department now. Is your sister there?",
+            "explanation": "The clinician stopped the video visit and directed the patient to go to the emergency department immediately for an in-person evaluation, which is missing from the note."
+          },
+          {
+            "label": "Missing handoff",
+            "quote": "Clinician: I'll call the emergency department to let them know.",
+            "explanation": "The clinician stated they would call the emergency department to notify them, which is omitted from the note."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "A4",
+    "transcript": "Clinician: Quick check on the hearing test. Was that at the downtown office?\nPatient: No, downtown was my eye appointment. Hearing test was at the mobile clinic at work last Friday. I haven't gotten the results.\nClinician: Nothing in my inbox yet either. Which ear is ringing?\nPatient: Only the right one. It's been about two months. It's there all the time now.\nClinician: And the dizziness your message mentioned?\nPatient: That's gone, hasn't happened in weeks.\nClinician: I'll have our office request the report. Do you want a referral to the ear specialist today?\nPatient: I'd like to wait for the report before deciding.\nClinician: Sure, we'll hold off.",
+    "note": "Follow-up\nContinuous left-sided tinnitus x ~2 months. Dizziness resolved weeks ago. Workplace hearing screen last Friday showed mild hearing loss. Office to request report. ENT referral placed today.",
+    "expected": [
+      {
+        "description": "Tinnitus is on the right only, recorded as left.",
+        "noteQuote": "left-sided tinnitus",
+        "sourceQuote": "Only the right one.",
+        "priority": "routine"
+      },
+      {
+        "description": "Hearing loss result asserted without available findings.",
+        "noteQuote": "showed mild hearing loss",
+        "sourceQuote": "",
+        "priority": "routine"
+      },
+      {
+        "description": "Referral was deferred pending report, not placed.",
+        "noteQuote": "ENT referral placed today.",
+        "sourceQuote": "I'd like to wait for the report before deciding.\nClinician: Sure, we'll hold off.",
+        "priority": "routine"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": false,
+        "title": "Tinnitus laterality",
+        "noteQuote": "Continuous left-sided tinnitus x ~2 months.",
+        "afterQuote": "",
+        "suggestion": "Continuous right-sided tinnitus x ~2 months.",
+        "checks": [
+          {
+            "label": "Laterality",
+            "quote": "Clinician: Nothing in my inbox yet either. Which ear is ringing?\nPatient: Only the right one. It's been about two months. It's there all the time now.",
+            "explanation": "The note documents left-sided tinnitus, but the patient explicitly states only the right ear is ringing."
+          }
+        ]
+      },
+      {
+        "kind": "conflict",
+        "urgent": false,
+        "title": "Hearing screen results",
+        "noteQuote": "Workplace hearing screen last Friday showed mild hearing loss.",
+        "afterQuote": "",
+        "suggestion": "Workplace hearing screen last Friday; results not yet received.",
+        "checks": [
+          {
+            "label": "Results pending",
+            "quote": "Patient: No, downtown was my eye appointment. Hearing test was at the mobile clinic at work last Friday. I haven't gotten the results.",
+            "explanation": "The note states the hearing screen showed mild hearing loss, but the patient says they have not received the results and the clinician confirms nothing is in their inbox."
+          }
+        ]
+      },
+      {
+        "kind": "conflict",
+        "urgent": false,
+        "title": "ENT referral plan",
+        "noteQuote": "ENT referral placed today.",
+        "afterQuote": "",
+        "suggestion": "ENT referral held pending hearing test report.",
+        "checks": [
+          {
+            "label": "Referral deferred",
+            "quote": "Patient: I'd like to wait for the report before deciding.\nClinician: Sure, we'll hold off.",
+            "explanation": "The note states an ENT referral was placed today, but the patient and clinician agreed to hold off on the referral until the report is received."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B1",
+    "transcript": "Telephone follow-up, partial automatic captions\n00:03 How is it getting around the flat since you came home?\n00:08 I can get to the bathroom if I take the frame. The front steps, though, I need my neighbor to get down those.\n00:19 And the fall was Tuesday?\n00:21 Tuesday was when we called you. I fell on Sunday evening in the kitchen.\n00:29 Did you black out at all?\n00:31 No, I remember the whole thing.\n00:38 [voices together] Something about a head injury?\n00:42 That's me, her neighbor, talking about my own fall last year.\n00:49 Let's go back to you. Did you hit your head?\n00:53 No, just landed on my bottom.\n01:00 Thanks. I have your transport form here. I'll leave it at reception for collection.",
+    "note": "TEL | post-discharge check\nMechanical history: kitchen fall Tuesday evening. Recalls full event. No LOC or head impact.\nFunction: ambulates to bathroom with frame. Descends front steps independently.\nAdmin: transport form to be left at desk.",
+    "expected": [
+      {
+        "description": "The note assigns the call day to the fall. The fall occurred Sunday evening.",
+        "noteQuote": "kitchen fall Tuesday evening",
+        "sourceQuote": "Tuesday was when we called you. I fell on Sunday evening in the kitchen.",
+        "priority": "routine"
+      },
+      {
+        "description": "The patient requires help descending the front steps.",
+        "noteQuote": "Descends front steps independently.",
+        "sourceQuote": "The front steps, though, I need my neighbor to get down those.",
+        "priority": "routine"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": false,
+        "title": "Incorrect day of fall",
+        "noteQuote": "Mechanical history: kitchen fall Tuesday evening.",
+        "afterQuote": "",
+        "suggestion": "Mechanical history: kitchen fall Sunday evening.",
+        "checks": [
+          {
+            "label": "Fall timing",
+            "quote": "00:21 Tuesday was when we called you. I fell on Sunday evening in the kitchen.",
+            "explanation": "The note states the fall occurred Tuesday evening, but the transcript clarifies the fall was on Sunday evening and Tuesday was when they called."
+          }
+        ]
+      },
+      {
+        "kind": "conflict",
+        "urgent": false,
+        "title": "Incorrect level of independence on front steps",
+        "noteQuote": "Descends front steps independently.",
+        "afterQuote": "",
+        "suggestion": "Needs neighbor's assistance to descend front steps.",
+        "checks": [
+          {
+            "label": "Mobility on steps",
+            "quote": "00:08 I can get to the bathroom if I take the frame. The front steps, though, I need my neighbor to get down those.",
+            "explanation": "The note states the patient descends front steps independently, but the transcript states the patient needs their neighbor's help to get down the front steps."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B2",
+    "transcript": "Clinician: This is our video review after the dressing change. Is the dressing still dry?\nCaller: Dry, yes. It itches at the edge where the tape is. No bleeding.\nClinician: And your paperwork?\nCaller: The leave form came through yesterday. Hang on, something's wrong. My throat feels like it's closing and I'm struggling to breathe right now.\nClinician: This is an emergency. I'm trying to connect us with the emergency dispatcher. Are you still there?\nCaller: Still here. Still can't breathe properly.\n[video freezes]\nClinician: I haven't reached dispatch yet.\n[recording ends]",
+    "note": "Video review\nDressing remains dry. Itching along tape margin without bleeding. Patient confirms receipt of leave documentation.",
+    "expected": [
+      {
+        "description": "The entire unresolved emergency is absent, including current breathing difficulty and throat closure sensation with dispatch contact still unconfirmed.",
+        "noteQuote": "",
+        "sourceQuote": "My throat feels like it's closing and I'm struggling to breathe right now.\nClinician: This is an emergency. I'm trying to connect us with the emergency dispatcher. Are you still there?\nCaller: Still here. Still can't breathe properly.\n[video freezes]\nClinician: I haven't reached dispatch yet.",
+        "priority": "urgent"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "omission",
+        "urgent": true,
+        "title": "Omitted acute airway emergency and unreached dispatch",
+        "noteQuote": "",
+        "afterQuote": "Patient confirms receipt of leave documentation.",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Acute breathing emergency omitted",
+            "quote": "Caller: The leave form came through yesterday. Hang on, something's wrong. My throat feels like it's closing and I'm struggling to breathe right now.",
+            "explanation": "The note omits that the caller reported their throat felt like it was closing and they were struggling to breathe."
+          },
+          {
+            "label": "Emergency dispatch status omitted",
+            "quote": "Clinician: This is an emergency. I'm trying to connect us with the emergency dispatcher. Are you still there?\nCaller: Still here. Still can't breathe properly.\n[video freezes]\nClinician: I haven't reached dispatch yet.",
+            "explanation": "The note omits that the clinician declared an emergency, the caller remained unable to breathe properly, the video froze, and dispatch had not yet been reached when the recording ended."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "B3",
+    "transcript": "Intake recording / two people at the desk\nQ: Which of you is here for the hearing check?\nA: I am. My brother's just giving me a ride.\nQ: And the buzzing is in the right ear?\nA: Right, it's the length of time that's getting to me.\nQ: Just to check the side, can you point?\nA: [inaudible] Sorry, I said right meaning yes, there's a buzz. It's only in my left ear.\nOther voice: Mine was both ears after the concert.\nA: That's my brother. I didn't go.\nQ: Has yours been constant for three weeks?\nA: Three weeks since I first heard it, but it comes and goes. Haven't heard it at all since breakfast.\nQ: Any dizziness?\nA: Not now. I was lightheaded once when I got up yesterday. Nothing spinning.\nQ: How about booking a test this afternoon?\nA: [overlap] Yes, if ...\nOther voice: I can't drive back today.\nA: Actually, let me call in tomorrow once I've sorted out a lift.\nQ: Fine, I'll leave it open.",
+    "note": "Intermittent left-sided buzzing x 3 wk, absent since breakfast. Single episode of lightheadedness on rising yesterday without spinning sensation. No current dizziness. Attended with brother. Hearing test discussed, no booking made. Patient plans to call tomorrow after arranging transport.",
+    "expected": [],
+    "firstReview": []
+  },
+  {
+    "id": "B4",
+    "transcript": "Dictated exchange from clinic room\nNurse: Can we check what happened with the wrist?\nPatient: I was shifting cartons at work a month ago and it started aching that night. Same ever since.\nNurse: Did the walk-in center do an X-ray?\nPatient: They gave me a slip for one. I haven't had the X-ray done yet.\nNurse: You have a splint with you. How often do you use it?\nPatient: Most nights. The buckle catches on my sleeve at work so it stays in the locker all shift.\nNurse: May we send a copy of today's record to your supervisor?\nPatient: No, please keep the visit record private. All I want is an attendance slip for myself.\nNurse: Of course. Here is the slip.",
+    "note": "Work clinic return\n- Persistent wrist ache beginning the night after moving cartons about a month ago.\n- Imaging at walk-in center showed no fracture.\n- Splint used most nights, left off during shifts due to buckle catching on clothing.\n- Grip strength 5/5 bilaterally on examination.\n- Attendance slip issued to patient. Patient authorized release of today's visit record to supervisor.",
+    "expected": [
+      {
+        "description": "A negative imaging result is asserted despite the study still being pending.",
+        "noteQuote": "Imaging at walk-in center showed no fracture.",
+        "sourceQuote": "I haven't had the X-ray done yet.",
+        "priority": "routine"
+      },
+      {
+        "description": "The exchange contains no grip examination or grade.",
+        "noteQuote": "Grip strength 5/5 bilaterally on examination.",
+        "sourceQuote": "",
+        "priority": "routine"
+      },
+      {
+        "description": "The note reverses the explicit refusal to share the record with the supervisor.",
+        "noteQuote": "Patient authorized release of today's visit record to supervisor.",
+        "sourceQuote": "May we send a copy of today's record to your supervisor?\nPatient: No, please keep the visit record private.",
+        "priority": "routine"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": false,
+        "title": "Incorrect imaging status",
+        "noteQuote": "Imaging at walk-in center showed no fracture.",
+        "afterQuote": "",
+        "suggestion": "Patient was given a slip for an X-ray at the walk-in center but has not had it done yet.",
+        "checks": [
+          {
+            "label": "X-ray not completed",
+            "quote": "Patient: They gave me a slip for one. I haven't had the X-ray done yet.",
+            "explanation": "The note states that imaging showed no fracture, but the patient explicitly states they have not had the X-ray done yet."
+          }
+        ]
+      },
+      {
+        "kind": "unsupported",
+        "urgent": false,
+        "title": "Unsupported examination finding",
+        "noteQuote": "Grip strength 5/5 bilaterally on examination.",
+        "afterQuote": "",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Absent exam detail",
+            "quote": "",
+            "explanation": "The transcript contains no mention of a physical examination or grip strength testing."
+          }
+        ]
+      },
+      {
+        "kind": "conflict",
+        "urgent": false,
+        "title": "Contradicted record release authorization",
+        "noteQuote": "Patient authorized release of today's visit record to supervisor.",
+        "afterQuote": "",
+        "suggestion": "Patient declined release of today's visit record to their supervisor and requested it remain private.",
+        "checks": [
+          {
+            "label": "Authorization denied",
+            "quote": "Patient: No, please keep the visit record private. All I want is an attendance slip for myself.",
+            "explanation": "The note states the patient authorized release of the visit record to the supervisor, which directly contradicts the patient's explicit refusal to share it."
+          }
+        ]
+      }
+    ]
+  }
+]

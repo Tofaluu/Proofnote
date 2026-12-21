@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, Pencil, Minus, Plus, TriangleAlert } from 'lucide-react'
 import type { Decision, Issue, Visit } from '../domain/types'
 import { Transcript } from './Transcript'
+import { pending, wordingChanged } from '../domain/review'
 
 const kinds = {
   conflict: 'Conflict',
@@ -14,10 +15,6 @@ export function status(issue: Issue, decision?: Decision) {
   if (!decision) return 'Open'
   if (decision.action === 'keep') return issue.urgent ? 'Acknowledged' : 'Kept'
   return { apply: 'Applied', defer: 'Deferred', edit: 'Edited' }[decision.action]
-}
-
-export function pending(decision?: Decision) {
-  return !decision || decision.action === 'defer'
 }
 
 // Emphasize the changed words without shortening or normalizing either passage.
@@ -51,66 +48,40 @@ type Props = {
 
 export function Finding({ issue, visit, decision, decide, draft, setDraft }: Props) {
   const { checks, span, suggestion, urgent, blocked, kind } = issue
-  const [current, setCurrent] = useState(0)
   const editing = draft !== undefined
-  const [checked, setChecked] = useState(() => checks.map(() => false))
+  const [checked, setChecked] = useState(false)
   const [acknowledged, setAcknowledged] = useState(false)
-  const proposed = decision?.action === 'edit' ? decision.text : suggestion
+  const [revising, setRevising] = useState(false)
+  const resolved = !editing && !pending(issue, decision) && !revising
+  const proposed =
+    decision?.action === 'edit' ? decision.text : resolved && decision?.action === 'keep' ? '' : suggestion
   const original = span ? visit.note.slice(span.start, span.end) : ''
   const manual = !!blocked
   const multiple = checks.length > 1
   const needsReview = multiple || editing
-  const locked = needsReview && !checked.every(Boolean)
-  const unchanged = !draft?.trim() || draft.trim() === original.trim() || draft.trim() === decision?.text
-
-  function resetChecks() {
-    setChecked(checks.map(() => false))
-    setCurrent(0)
-  }
-
-  function reviewCheck() {
-    const updated = checked.map((done, i) => (i === current ? !done : done))
-    setChecked(updated)
-    if (updated[current] && updated.includes(false)) setCurrent(updated.indexOf(false))
-  }
+  const locked = needsReview && !checked
+  const unchanged = !draft || !wordingChanged(original, draft) || draft.trim() === decision?.text
 
   return (
     <>
       {urgent && (
         <p className="rd-alert">
-          <TriangleAlert /> AI priority flag · Review now
+          <TriangleAlert /> AI priority flag · {resolved ? 'Manually corrected' : 'Review now'} · No alert
+          sent
         </p>
       )}
-      <div className="rd-mobile rd-excerpt">
-        {original ? (
-          <>
-            Original note<p>{original}</p>
-          </>
-        ) : span ? (
-          <>
-            Insertion after<p>{issue.afterQuote || 'End of note'}</p>
-          </>
-        ) : (
-          'No unique note location'
-        )}
-      </div>
-      <Transcript
-        transcript={visit.transcript}
-        checks={checks}
-        current={current}
-        select={setCurrent}
-        checked={checked}
-        confirm={multiple ? reviewCheck : undefined}
-      />
-      <div className="rd-line rd-title" data-open={urgent || pending(decision)} aria-live="polite">
+      <Transcript transcript={visit.transcript} checks={checks} held={!!issue.hold} />
+      <div className="rd-line rd-title" data-open={pending(issue, decision)} aria-live="polite">
         <span className="rd-num">{issue.id}</span>
         <h2>{issue.title}</h2>
         <span>
           {kinds[kind]} · {status(issue, decision)}
         </span>
       </div>
-      {manual && (
-        <p className="rd-missing">{blocked || 'Review manually. No automatic edit is available.'}</p>
+      {blocked && !resolved && (
+        <p className="rd-missing">
+          {urgent && !issue.canRewrite ? 'Copying is off. Review the original separately.' : blocked}
+        </p>
       )}
       {!span && (issue.noteQuote || issue.afterQuote) && (
         <p className="rd-unlinked">
@@ -127,7 +98,7 @@ export function Finding({ issue, visit, decision, decide, draft, setDraft }: Pro
       <div className="rd-diff">
         {original && (
           <div>
-            {manual && !proposed ? (
+            {!proposed || editing ? (
               <span>{original}</span>
             ) : (
               <>
@@ -139,13 +110,19 @@ export function Finding({ issue, visit, decision, decide, draft, setDraft }: Pro
         )}
         {!editing && proposed && (
           <div className="rd-add">
-            <Plus aria-label="Proposed" />
+            <Plus aria-label={resolved ? 'Saved' : 'Proposed'} />
             <ins>{changes(proposed, original)}</ins>
           </div>
         )}
       </div>
       {decision?.action === 'edit' && !editing && <p className="rd-reason">Showing your wording.</p>}
-      {editing ? (
+      {resolved ? (
+        <div className="rd-actions">
+          <button className="rd-btn" onClick={() => setRevising(true)}>
+            Change decision
+          </button>
+        </div>
+      ) : editing ? (
         <>
           <label className="rd-draft">
             Your wording
@@ -158,17 +135,22 @@ export function Finding({ issue, visit, decision, decide, draft, setDraft }: Pro
               placeholder={manual ? 'Describe only what you can verify…' : ''}
               onChange={(e) => {
                 setDraft(e.target.value)
-                if (checked.some(Boolean)) resetChecks()
+                setChecked(false)
               }}
             />
           </label>
-          {!multiple && (
-            <label className="rd-consent">
-              <input type="checkbox" disabled={!draft.trim()} checked={checked[0]} onChange={reviewCheck} />I
-              checked my wording against the conversation.
-            </label>
-          )}
-          <p className="rd-hint">No AI recheck. {multiple && 'Confirm each source above after editing.'}</p>
+          <label className="rd-consent">
+            <input
+              type="checkbox"
+              disabled={!draft.trim()}
+              checked={checked}
+              onChange={(e) => setChecked(e.target.checked)}
+            />
+            {urgent
+              ? 'I reviewed this priority flag and verified my correction against the conversation.'
+              : 'I checked my wording against the conversation.'}
+          </label>
+          <p className="rd-hint">Manual edit · No AI recheck</p>
           <div className="rd-actions">
             <button
               className="rd-primary"
@@ -181,7 +163,7 @@ export function Finding({ issue, visit, decision, decide, draft, setDraft }: Pro
               className="rd-btn"
               onClick={() => {
                 setDraft()
-                resetChecks()
+                setChecked(false)
               }}
             >
               Cancel
@@ -190,6 +172,12 @@ export function Finding({ issue, visit, decision, decide, draft, setDraft }: Pro
         </>
       ) : (
         <>
+          {multiple && (!manual || urgent) && (
+            <label className="rd-consent rd-confirm">
+              <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />I
+              compared each passage with the note.
+            </label>
+          )}
           {manual && !urgent && decision?.action !== 'keep' && (
             <label className="rd-consent">
               <input
@@ -213,7 +201,7 @@ export function Finding({ issue, visit, decision, decide, draft, setDraft }: Pro
             )}
             <button
               className={manual && !issue.canRewrite ? 'rd-primary' : 'rd-btn'}
-              disabled={locked || (manual && !urgent && !acknowledged) || decision?.action === 'keep'}
+              disabled={(manual && !urgent ? !acknowledged : locked) || decision?.action === 'keep'}
               onClick={() => decide('keep')}
             >
               {urgent ? 'Acknowledge flag' : 'Keep original'}
@@ -222,7 +210,7 @@ export function Finding({ issue, visit, decision, decide, draft, setDraft }: Pro
               <button
                 className={manual ? 'rd-primary' : 'rd-btn'}
                 onClick={() => {
-                  resetChecks()
+                  setChecked(false)
                   setDraft(proposed)
                 }}
               >
@@ -240,9 +228,7 @@ export function Finding({ issue, visit, decision, decide, draft, setDraft }: Pro
           </div>
           {decision?.action === 'defer' ? (
             <p className="rd-hint">Deferred. Resolve this finding before copying.</p>
-          ) : (
-            locked && <p className="rd-hint">Review each source before deciding on the full edit.</p>
-          )}
+          ) : null}
         </>
       )}
     </>

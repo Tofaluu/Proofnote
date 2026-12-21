@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, Copy, X } from 'lucide-react'
-import { segments, unresolved } from './domain/review'
+import { pending, segments, unresolved } from './domain/review'
 import type { Issue, Review, Visit } from './domain/types'
-import { pending, status } from './ui/Finding'
+import { status } from './ui/Finding'
 
 type Props = {
   visit: Visit
@@ -15,10 +15,11 @@ export function Preview({ visit, issues, review, close }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [copied, setCopied] = useState('')
   const [diff, setDiff] = useState(true)
+  const [compared, setCompared] = useState(false)
   const parts = segments(visit.note, issues, review)
   const open = unresolved(issues, review)
-  const urgent = issues.some((i) => i.urgent)
-  const next = open.find((i) => i.urgent) ?? open[0]
+  const urgent = open.find((i) => i.urgent)
+  const next = urgent ?? open[0]
   const changed = (id: number) => ['apply', 'edit'].includes(review[id]?.action ?? '')
   const count = issues.filter((i) => changed(i.id)).length
 
@@ -50,16 +51,19 @@ export function Preview({ visit, issues, review, close }: Props) {
         <p>
           {count} {count === 1 ? 'change' : 'changes'} · {open.length} open · Nothing filed
         </p>
-        {urgent && (
+        {issues.some((i) => i.urgent) && (
           <p className="alert">
-            AI priority flag. Review the source now. Copying is off and no alert was sent.
+            {urgent
+              ? 'Priority flag open. Check the source now. Copying is off.'
+              : 'Priority edits were written manually. Recheck them before copying.'}{' '}
+            No alert was sent.
           </p>
         )}
         {issues.length > 0 && (
-          <details open={urgent || (count === 0 && open.length > 0)}>
+          <details open={!!urgent || (count === 0 && open.length > 0)}>
             <summary>Review decisions</summary>
             {issues.map((i) => (
-              <button key={i.id} onClick={() => close(i.id)} data-open={i.urgent || pending(review[i.id])}>
+              <button key={i.id} onClick={() => close(i.id)} data-open={pending(i, review[i.id])}>
                 <span>
                   {i.id}. {i.urgent && 'Priority · '}
                   {i.title}
@@ -70,6 +74,10 @@ export function Preview({ visit, issues, review, close }: Props) {
             ))}
           </details>
         )}
+        <details className="source">
+          <summary>Full conversation · Check unflagged text too</summary>
+          <div tabIndex={0}>{visit.transcript}</div>
+        </details>
         {count > 0 && (
           <label>
             <input type="checkbox" checked={diff} onChange={() => setDiff(!diff)} /> Show changes
@@ -94,13 +102,15 @@ export function Preview({ visit, issues, review, close }: Props) {
           <button className="resume" onClick={() => close(next.id)}>
             Review finding {next.id} <ArrowUpRight />
           </button>
+        ) : copied ? (
+          <p role="status">{copied}</p>
         ) : (
-          <p role="status">
-            {copied ||
-              (urgent ? 'Priority flag remains in effect.' : 'Check the full text. Errors may remain.')}
-          </p>
+          <label>
+            <input type="checkbox" checked={compared} onChange={(e) => setCompared(e.target.checked)} />I
+            compared the full note with the transcript.
+          </label>
         )}
-        <button className="primary" disabled={!!open.length || urgent} onClick={copy}>
+        <button className="primary" disabled={!!open.length || !compared} onClick={copy}>
           {copied === 'Draft copied' ? <Check /> : <Copy />}Copy draft
         </button>
       </footer>

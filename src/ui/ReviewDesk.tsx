@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, List, Undo2, X } from 'lucide-react'
 import { Brand } from '../Brand'
-import { unresolved } from '../domain/review'
+import { pending, unresolved } from '../domain/review'
 import type { Decision, Issue, Review, Visit } from '../domain/types'
-import { Finding, pending, status } from './Finding'
+import { Finding, status } from './Finding'
 import { Connector, Note } from './Note'
 import { Conversation, Popup } from './Transcript'
 import './review.css'
@@ -48,7 +48,7 @@ export function ReviewDesk({
   const active = issues[index]
   const decision = review[id]
   const open = unresolved(issues, review)
-  const priority = issues.filter((issue) => issue.urgent)
+  const priority = open.filter((issue) => issue.urgent)
   const total = issues.length
 
   useLayoutEffect(() => {
@@ -103,7 +103,7 @@ export function ReviewDesk({
     const next =
       rest.find((item) => item.urgent && !review[item.id]) ??
       rest.find((item) => !review[item.id]) ??
-      rest.find((item) => pending(review[item.id]))
+      rest.find((item) => pending(item, review[item.id]))
     if (next) select(next)
     else setSheet(false)
   }
@@ -117,11 +117,19 @@ export function ReviewDesk({
   }
 
   const previous = issues.find((item) => item.id === undoId)
+  const lastDecision = previous && review[previous.id]
+  const savedText =
+    lastDecision?.action === 'edit'
+      ? lastDecision.text
+      : lastDecision?.action === 'apply'
+        ? previous?.suggestion
+        : ''
   const receipt =
     notice ||
     (previous && (
       <button className="rd-return" onClick={() => select(previous)} title={previous.title}>
         {status(previous, review[previous.id])} · Finding {previous.id}
+        {mobile && savedText && <span>{savedText}</span>}
       </button>
     ))
 
@@ -218,7 +226,7 @@ export function ReviewDesk({
                     key={issue.id}
                     aria-label={'Finding ' + issue.id + ', ' + issue.title}
                     title={issue.title}
-                    data-open={issue.urgent || pending(review[issue.id])}
+                    data-open={pending(issue, review[issue.id])}
                     aria-current={issue === active}
                     onClick={() => select(issue)}
                   >
@@ -252,7 +260,7 @@ export function ReviewDesk({
             className="rd-primary"
             onClick={() => {
               if (!total) setPopup('transcript')
-              else if (open.length) select(pending(decision) ? active : open[0])
+              else if (open.length) select(pending(active, decision) ? active : open[0])
               else preview()
             }}
           >
@@ -291,7 +299,7 @@ export function ReviewDesk({
             {issues.map((issue) => (
               <button
                 key={issue.id}
-                data-open={issue.urgent || pending(review[issue.id])}
+                data-open={pending(issue, review[issue.id])}
                 aria-current={issue === active}
                 onClick={() => select(issue)}
               >
@@ -315,20 +323,18 @@ export function ReviewDesk({
               that couldn’t be linked.
             </p>
             <p>
-              Single corrections show one source. When one edit covers several checks, confirm each
-              separately. Verify your own wording after every change.
+              Open a quote to read it in context. Compare all the evidence before confirming a shared edit.
+              Verify your own wording after every change.
             </p>
-            <p>
-              If the evidence is unclear, write a correction that preserves uncertainty or defer. Priority and
-              overlapping findings can’t be edited here.
-            </p>
+            <p>If the evidence is unclear, preserve uncertainty or defer. Overlapping edits are blocked.</p>
             <p>
               Keep original leaves the draft unchanged. Defer leaves the finding open. You can undo decisions
               or revisit any finding.
             </p>
             <p>
-              Review AI priority flags immediately. Acknowledging a flag records that you saw it. It never
-              sends an alert or enables copying. The model can overstate or miss urgency.
+              Review priority flags immediately. No alert is sent. Acknowledging alone keeps copying off.
+              Where both records are linked, write and verify a correction. Otherwise review outside
+              Proofnote.
             </p>
             <p>AI may miss errors. Review the whole draft before copying. Use fictional data only.</p>
           </div>

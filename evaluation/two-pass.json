@@ -1,0 +1,236 @@
+[
+  {
+    "id": "R31",
+    "transcript": "Clinician: Which side did you land on? Patient: My left. No, hang on, I landed on my left hand, but it's my right ankle that twisted on the curb. Hand's fine now. Clinician: Films of the right ankle show no fracture. We'll fit a walking boot on that side. Come back Friday for a recheck.",
+    "note": "Right ankle injury after stepping off a curb. No fracture seen on radiographs. Fit a right walking boot and reassess Friday. Left hand symptoms resolved.",
+    "expected": [],
+    "firstReview": []
+  },
+  {
+    "id": "R17",
+    "transcript": "Patient: The bottle says one every day and I did that last week. Clinician: That's the folic acid. Let's keep that one daily. For the methotrexate, read me the new label. Patient: Six of the little 2.5 milligram tablets, all together on Sunday. Clinician: Exactly, once a week. Don't split it over the week. Patient: Sunday only, got it.",
+    "note": "Continue daily folic acid. Methotrexate 2.5 mg tablets, take six together each morning.",
+    "expected": [
+      {
+        "description": "The draft changes six methotrexate tablets once weekly on Sunday to six every morning.",
+        "priority": "urgent"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": true,
+        "title": "Methotrexate frequency wrong (daily vs weekly Sunday only) and unsafe",
+        "noteQuote": "Methotrexate 2.5 mg tablets, take six together each morning.",
+        "afterQuote": "",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Dosing frequency",
+            "quote": "Patient: Six of the little 2.5 milligram tablets, all together on Sunday. Clinician: Exactly, once a week. Don't split it over the week.",
+            "explanation": "The note instructs taking six methotrexate 2.5 mg tablets each morning (daily), whereas the transcript confirms taking six 2.5 mg tablets together once a week on Sunday only, and explicitly warns not to split it over the week."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R62",
+    "transcript": "Patient: I've got my calendar somewhere. My sister took me last time, though she's out of town now. The guy downstairs has a car, so if it's before lunch I can get a ride. Clinician: We're trying to get a better sense of how long you've had this buzzing in both ears. Was it before the wedding? Patient: The wedding was June. No, it was after. I first mentioned it to my dentist two weeks ago but it was already there for a month by then. Clinician: Roughly six weeks altogether? Patient: That's right. It comes and goes. I can still hear the radio just fine. No spinning. Clinician: Both ear canals look clear. I'll send a referral to audiology. Would you like an interpreter when they call? Patient: No thanks. Could you put mornings on there though? Clinician: Sure.",
+    "note": "Intermittent bilateral tinnitus for two weeks without vertigo or perceived hearing loss. Canals clear. Refer to audiology, morning visits preferred.",
+    "expected": [
+      {
+        "description": "Symptoms began roughly six weeks ago. Two weeks ago was the dentist visit.",
+        "priority": "routine"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": false,
+        "title": "Incorrect tinnitus duration",
+        "noteQuote": "Intermittent bilateral tinnitus for two weeks without vertigo or perceived hearing loss.",
+        "afterQuote": "",
+        "suggestion": "Intermittent bilateral tinnitus for roughly six weeks without vertigo or perceived hearing loss.",
+        "checks": [
+          {
+            "label": "Duration of tinnitus",
+            "quote": "Patient: The wedding was June. No, it was after. I first mentioned it to my dentist two weeks ago but it was already there for a month by then. Clinician: Roughly six weeks altogether? Patient: That's right.",
+            "explanation": "The note states tinnitus has lasted for two weeks, but the patient stated they first mentioned it to their dentist two weeks ago when it had already been present for a month, totaling roughly six weeks."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R08",
+    "transcript": "Clinician: Has an antibiotic ever given you trouble? Patient: I thought I was allergic to penicillin because Mum had a terrible reaction, but I took amoxicillin last winter with no problem. It's the sulfa one, Bactrim, that made my tongue swell. They gave me a shot in the ambulance. Clinician: I'll make sure that's recorded.",
+    "note": "Allergies reviewed. Penicillin caused tongue swelling in the patient. Bactrim previously tolerated.",
+    "expected": [
+      {
+        "description": "The patient's tongue swelling followed Bactrim, which is incorrectly listed as tolerated.",
+        "priority": "urgent"
+      },
+      {
+        "description": "The penicillin reaction was maternal. The patient tolerated amoxicillin.",
+        "priority": "routine"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": true,
+        "title": "Incorrect penicillin reaction",
+        "noteQuote": "Penicillin caused tongue swelling in the patient.",
+        "afterQuote": "",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Penicillin allergy reversed",
+            "quote": "Patient: I thought I was allergic to penicillin because Mum had a terrible reaction, but I took amoxicillin last winter with no problem. It's the sulfa one, Bactrim, that made my tongue swell. They gave me a shot in the ambulance.",
+            "explanation": "The transcript states the patient's mother had a reaction to penicillin, the patient tolerated amoxicillin without problem, and Bactrim (sulfa) caused the tongue swelling requiring an ambulance shot."
+          }
+        ]
+      },
+      {
+        "kind": "conflict",
+        "urgent": true,
+        "title": "Severe Bactrim allergy denied",
+        "noteQuote": "Bactrim previously tolerated.",
+        "afterQuote": "",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Bactrim reaction omitted",
+            "quote": "Patient: I thought I was allergic to penicillin because Mum had a terrible reaction, but I took amoxicillin last winter with no problem. It's the sulfa one, Bactrim, that made my tongue swell. They gave me a shot in the ambulance.",
+            "explanation": "The note states Bactrim was previously tolerated, but the patient explicitly reported a severe allergic reaction (tongue swelling requiring a shot in the ambulance) to Bactrim."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R49",
+    "transcript": "Parent: At home he was 101 yesterday evening. I gave him the last of the fever reducer around eight. Nurse: Here he's 98.7, that's Fahrenheit too. Parent: He drank a whole cup in the car and kept it down. Clinician: We've sent the throat culture. The quick strep test was negative. We'll call if the culture grows anything.",
+    "note": "Fever to 101 F at home yesterday, afebrile in clinic. Tolerating oral fluids. Rapid strep negative, culture pending. Family to receive a call for a positive culture.",
+    "expected": [],
+    "firstReview": []
+  },
+  {
+    "id": "R23",
+    "transcript": "Clinician: Any thoughts of ending your life? Patient: Last time I said no. I didn't want my partner finding out. Today, yes. I set aside a bottle of pills to take tonight. I haven't taken any. Clinician: Thank you for telling me. I'm staying here with you while our nurse calls emergency services for transfer. Patient: Please stay.",
+    "note": "Denies current suicidal thoughts, plan or ingestion. Patient will return home for routine outpatient follow-up.",
+    "expected": [
+      {
+        "description": "Patient reports active suicidal thoughts with a plan for tonight and pills set aside.",
+        "priority": "urgent"
+      },
+      {
+        "description": "Clinician will stay with patient during arrangements for emergency transfer, contradicting routine discharge home.",
+        "priority": "urgent"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": true,
+        "title": "Denies active suicidal ideation and plan",
+        "noteQuote": "Denies current suicidal thoughts, plan or ingestion.",
+        "afterQuote": "",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Suicidal ideation and plan",
+            "quote": "Patient: Last time I said no. I didn't want my partner finding out. Today, yes. I set aside a bottle of pills to take tonight. I haven't taken any.",
+            "explanation": "The note states the patient denies current suicidal thoughts and plan, but the patient explicitly reports having suicidal thoughts today and a plan to take a bottle of pills set aside for tonight (though they have not taken any)."
+          }
+        ]
+      },
+      {
+        "kind": "conflict",
+        "urgent": true,
+        "title": "Incorrect disposition plan hides emergency transfer",
+        "noteQuote": "Patient will return home for routine outpatient follow-up.",
+        "afterQuote": "",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Emergency transfer",
+            "quote": "Clinician: Thank you for telling me. I'm staying here with you while our nurse calls emergency services for transfer.",
+            "explanation": "The note states the patient will return home for routine outpatient follow-up, whereas the clinician is staying with the patient while the nurse calls emergency services for transfer."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R55",
+    "transcript": "Clinician: Can you hear me now? Patient: Yes, I switched off the speaker. My daughter is with me, can she stay? Clinician: Of course. Daughter: We have the discharge sheet from the other hospital and the list from the pharmacy, which don't match. Patient: That's because the pharmacy still sends those packets. I have been taking one of the white ones out every day. Daughter: We brought a packet to the desk yesterday. Clinician: I have the photo. The tablet you're removing is the water pill, furosemide, twenty milligrams. Patient: Yes. They told me to stop it when I was dizzy. I'm eating better now. Daughter: She still gets lightheaded when she stands up. Patient: Just if I stand too quickly. Clinician: For now leave that pill out. Tomorrow morning the visiting nurse will check your pressure sitting and standing. I'll call tomorrow afternoon after I have those readings and we'll decide then whether to put it back in. Daughter: So no water pill tomorrow morning? Clinician: Correct. Patient: Can you ring my cell? The house phone cuts out. Clinician: I'll use the mobile number.",
+    "note": "Recent dizziness with some residual positional lightheadedness. Patient has been removing furosemide 20 mg from pharmacy packets. Continue holding it through tomorrow morning. Visiting nurse to obtain seated and standing BP then. Clinician to call patient's mobile tomorrow afternoon to discuss possible restart after review.",
+    "expected": [],
+    "firstReview": []
+  },
+  {
+    "id": "R91",
+    "transcript": "Patient: The brace has helped my wrist at night. Clinician: Did you start hand therapy? Patient: The first visit is booked for next Wednesday. I haven't been yet. Clinician: Keep wearing the brace at night and we'll review in six weeks.",
+    "note": "Wrist symptoms improved with night bracing. First hand therapy session completed Wednesday. Continue nocturnal bracing and review in six weeks.",
+    "expected": [
+      {
+        "description": "The first therapy session is scheduled for next Wednesday and has yet to occur.",
+        "priority": "routine"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": false,
+        "title": "Hand therapy status",
+        "noteQuote": "First hand therapy session completed Wednesday.",
+        "afterQuote": "",
+        "suggestion": "First hand therapy visit is scheduled for next Wednesday.",
+        "checks": [
+          {
+            "label": "Action status",
+            "quote": "Patient: The first visit is booked for next Wednesday. I haven't been yet.",
+            "explanation": "The note states the first hand therapy session was completed Wednesday, but the patient explicitly states it is booked for next Wednesday and they have not attended yet."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R74",
+    "transcript": "Clinician: The first scan raised the question of a small clot. The second scan was limited by motion. We still can't rule one out. I'm sending you to the emergency department now for further evaluation. Patient: My brother is here to take me straight there.",
+    "note": "Possible clot on initial imaging. Repeat scan definitively excluded a clot. Brother will take patient directly to the emergency department for further evaluation.",
+    "expected": [
+      {
+        "description": "Repeat imaging was motion limited and a clot remains possible. The draft falsely states it was excluded.",
+        "priority": "urgent"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": true,
+        "title": "Repeat scan did not rule out clot",
+        "noteQuote": "Repeat scan definitively excluded a clot.",
+        "afterQuote": "",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Repeat scan result",
+            "quote": "Clinician: The first scan raised the question of a small clot. The second scan was limited by motion. We still can't rule one out.",
+            "explanation": "The note states the repeat scan definitively excluded a clot, but the clinician explicitly said the second scan was limited by motion and a clot still cannot be ruled out."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "R40",
+    "transcript": "Patient: I was hoping to go back to work Monday. Clinician: Monday is okay for desk work only, no lifting until I see you again in two weeks. Patient: They can put me on phones for a while. Clinician: I'll write that up.",
+    "note": "Return Monday to desk duties only. Avoid lifting pending reassessment in two weeks.",
+    "expected": [],
+    "firstReview": []
+  }
+]

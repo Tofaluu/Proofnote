@@ -1,8 +1,7 @@
 import { z } from 'zod'
 import type { Analysis, Visit } from '../src/domain/types.ts'
 
-export const model = 'gemini-4-helium'
-const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
+import { requestJson } from './client.ts'
 
 const check = z.strictObject({
   label: z.string().min(1),
@@ -38,52 +37,21 @@ Copy noteQuote verbatim as a unique full sentence including punctuation (or self
 Each check has a short label, a concise explanation comparing the records, and quote: a UNIQUE contiguous verbatim transcript excerpt starting at the speaker label when present, even for evidence later in a turn. Include preceding turns when the subject is unclear. Never prepend a speaker label to a mid-turn excerpt. Preserve spacing, casing and punctuation. No ellipses or invented evidence. If evidence is absent use "".
 suggestion is only the new note text, grounded in the quotes. Use "" for unsupported, uncertain, urgent or any absent evidence.`
 
-const generationConfig = {
-  thinkingConfig: { thinkingLevel: 'minimal' },
-  responseMimeType: 'application/json',
-  responseJsonSchema: z.toJSONSchema(analysis),
-}
-
-function parseAnalysis(raw: string): Analysis {
-  const result = analysis.parse(JSON.parse(raw))
+export async function analyze(visit: Visit, apiKey: string): Promise<Analysis> {
+  const result = await requestJson(apiKey, instructions, visit, analysis)
   for (const finding of result.findings) {
     const { kind, noteQuote, afterQuote, checks, urgent } = finding
-    if (kind === 'omission' ? noteQuote !== '' : !noteQuote.trim() || afterQuote !== '') {
-      throw new Error('Invalid note anchor')
-    }
-    if (!finding.title.trim() || checks.some((c) => !c.label.trim() || !c.explanation.trim())) {
-      throw new Error('Incomplete finding')
+    const invalidAnchor = kind === 'omission' ? noteQuote !== '' : !noteQuote.trim() || afterQuote !== ''
+    if (
+      invalidAnchor ||
+      !finding.title.trim() ||
+      checks.some((c) => !c.label.trim() || !c.explanation.trim())
+    ) {
+      throw new Error('Could not complete the note review. Please try again.')
     }
     if (urgent || kind === 'unsupported' || kind === 'uncertain' || checks.some((c) => !c.quote.trim())) {
       finding.suggestion = ''
     }
   }
   return result
-}
-
-export async function analyze(visit: Visit, apiKey: string): Promise<Analysis> {
-  try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      redirect: 'error',
-      signal: AbortSignal.timeout(60_000),
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instructions }] },
-        contents: [{ role: 'user', parts: [{ text: JSON.stringify(visit) }] }],
-        generationConfig,
-      }),
-    })
-    if (!response.ok) throw new Error()
-    const candidate = (await response.json()).candidates?.[0]
-    if (candidate?.finishReason !== 'STOP') throw new Error()
-    const raw = candidate.content.parts
-      .filter((part: { thought?: boolean }) => !part.thought)
-      .map((part: { text: string }) => part.text)
-      .join('')
-    return parseAnalysis(raw)
-  } catch {
-    // Provider errors and schema diagnostics may contain record text.
-    throw new Error('Could not complete the note review. Please try again.')
-  }
 }

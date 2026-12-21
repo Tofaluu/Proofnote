@@ -1,8 +1,8 @@
-import type { Analysis, Issue, Review, Span, Visit } from './types.ts'
+import type { Analysis, Decision, Issue, Review, Span, Visit } from './types.ts'
 
 // The model supplies quotes, never trusted offsets. A repeated quote is ambiguous.
 function locate(text: string, quote: string): Span | null {
-  if (!quote.trim()) return null
+  if (!quote.trim() || /\p{Surrogate}/u.test(quote)) return null
   const start = text.indexOf(quote)
   if (start === -1 || text.indexOf(quote, start + 1) !== -1) return null
   const end = start + quote.length
@@ -16,15 +16,29 @@ function splitsToken(text: string, offset: number) {
   const right = text.slice(offset)
   return (
     (/[\p{L}\p{N}\p{M}]$/u.test(left) && /^[\p{L}\p{N}\p{M}]/u.test(right)) ||
-    (/\d[.,/]$/.test(left) && /^\d/.test(right)) ||
-    (/\d$/.test(left) && /^[.,/]\d/.test(right))
+    // Include leading decimals, negative values, fractions and ranges in the quote.
+    (/[.,．٫−+\p{Dash_Punctuation}]$/u.test(left) && /^\p{Nd}/u.test(right)) ||
+    (/\p{Nd}[/⁄:]\s*$/u.test(left) && /^\p{Nd}/u.test(right)) ||
+    (/\p{Nd}$/u.test(left) && /^[.,．٫−+/⁄:\p{Dash_Punctuation}]\p{Nd}/u.test(right))
   )
 }
 
 function anchor(note: string, finding: Analysis['findings'][number]): Span | null {
   if (finding.kind !== 'omission') return locate(note, finding.noteQuote.trim())
   const at = finding.afterQuote === '' ? note.length : locate(note, finding.afterQuote)?.end
-  return at === undefined ? null : { start: at, end: at }
+  if (at === undefined) return null
+  // A complete sentence may only be inserted at a line or sentence boundary.
+  const endOfLine = /^[ \t]*(?:\r?\n|$)/.test(note.slice(at))
+  const endOfSentence = /[.!?。！？]["’”)]?$/u.test(note.slice(0, at)) && /^\s/u.test(note.slice(at))
+  return endOfLine || endOfSentence ? { start: at, end: at } : null
+}
+
+const heldEdit = {
+  certainty: 'The suggested edit may overstate what was said. Check the degree of certainty.',
+  lost: 'The suggested edit may leave out a supported detail. Check the full sentence.',
+  changed: 'The suggested edit may introduce a different fact. Compare the source before rewriting.',
+  unclear: 'The transcript does not settle every change. Check the original for details the edit could lose.',
+  unavailable: 'The second check was unavailable. Review the evidence and write your own correction.',
 }
 
 export function ground(visit: Visit, analysis: Analysis): Issue[] {
@@ -35,18 +49,20 @@ export function ground(visit: Visit, analysis: Analysis): Issue[] {
       span: locate(visit.transcript, check.quote),
     }))
     let blocked: string | null = null
-    if (f.urgent) blocked = 'Check the discrepancy now. No alert was sent. Copying stays off for this visit.'
-    else if (!span) blocked = 'No unique match in the note. Check the original wording.'
+    if (!span) blocked = 'No unique match in the note. Check the original wording.'
     else if (f.kind === 'unsupported') blocked = 'No support established. Check the source record.'
     else if (f.kind === 'uncertain')
       blocked = 'Unclear in the conversation. Preserve the uncertainty or seek clarification.'
     else if (!checks.length || checks.some((c) => !c.span))
       blocked = 'Evidence missing or repeated. Verify the transcript manually.'
-    else if (!f.suggestion.trim() || f.suggestion.trim() === f.noteQuote.trim())
+    const canRewrite = !!span && (!blocked || (!f.urgent && f.kind !== 'omission'))
+    if (f.urgent) blocked ??= 'Write and verify your own correction. Acknowledging alone keeps copying off.'
+    if (!blocked && f.hold) blocked = heldEdit[f.hold]
+    if (!blocked && (!f.suggestion.trim() || f.suggestion.trim() === f.noteQuote.trim()))
       blocked = 'No usable correction. Review manually.'
-    // A person may write their own text only at a safe, unique note location.
-    const canRewrite = !!span && !f.urgent && (!blocked || f.kind !== 'omission')
-    return { ...f, id: 0, span, checks, blocked, canRewrite }
+    // A generated title can repeat a dangerous denial as if it were true.
+    const title = f.urgent ? 'Verify against the transcript · ' + f.title : f.title
+    return { ...f, title, id: 0, span, checks, blocked, canRewrite }
   })
   issues.sort((a, b) => (a.span?.start ?? Infinity) - (b.span?.start ?? Infinity))
 
@@ -104,6 +120,24 @@ export function segments(note: string, issues: Issue[], review: Review): Segment
   return parts
 }
 
+// Compare normalized copies only. Keep the actual note and replacement untouched.
+export function wordingChanged(original: string, replacement: string) {
+  const normalized = (s: string) =>
+    s
+      .normalize()
+      .replace(/\p{Default_Ignorable_Code_Point}/gu, '')
+      .replace(/\s+/gu, ' ')
+      .trim()
+  const text = normalized(replacement)
+  return text.length > 0 && text !== normalized(original)
+}
+
+export function pending(issue: Issue, decision?: Decision) {
+  if (!decision || decision.action === 'defer') return true
+  if (!issue.urgent) return false
+  return !issue.canRewrite || decision.action !== 'edit' || !wordingChanged(issue.noteQuote, decision.text)
+}
+
 export function unresolved(issues: Issue[], review: Review) {
-  return issues.filter(({ id }) => !review[id] || review[id]?.action === 'defer')
+  return issues.filter((issue) => pending(issue, review[issue.id]))
 }

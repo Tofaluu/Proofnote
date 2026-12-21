@@ -61,7 +61,7 @@
       "title": "Penicillin allergy belongs to mother",
       "noteQuote": "Penicillin causes hives in the patient.",
       "afterQuote": "",
-      "suggestion": "Mother had hives from penicillin; patient reports never having taken it herself.",
+      "suggestion": "",
       "checks": [
         {
           "label": "Family vs patient history",
@@ -73,7 +73,8 @@
           "quote": "05:32 Patient: As far as I know, I’ve never had penicillin myself.",
           "explanation": "The patient states she has never had penicillin herself."
         }
-      ]
+      ],
+      "hold": "certainty"
     },
     {
       "kind": "conflict",

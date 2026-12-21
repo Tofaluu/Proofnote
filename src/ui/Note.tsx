@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import { FileText } from 'lucide-react'
-import { segments } from '../domain/review'
+import { pending, segments } from '../domain/review'
 import type { Issue, Review } from '../domain/types'
-import { pending, status } from './Finding'
+import { status } from './Finding'
 
 type Props = {
   note: string
@@ -61,7 +61,7 @@ export function Note({ note, issues, review, original, active, select, jump }: P
               }
               aria-current={active === issue}
               data-revised={!original && (decision?.action === 'apply' || decision?.action === 'edit')}
-              data-open={issue.urgent || pending(decision)}
+              data-open={pending(issue, decision)}
               onClick={() => select(issue)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -97,7 +97,7 @@ export function Connector() {
     const marker = page.querySelector('[aria-current="true"] sup')
     const path = svg.querySelector('path')!
     function position() {
-      const source = detail.querySelector('.rd-source')
+      const source = detail.querySelector('.rd-evidence:has(.rd-source)')
       if (!marker || !source || !svg.clientWidth) return path.removeAttribute('d')
       const frame = svg.getBoundingClientRect()
       const a = marker.getBoundingClientRect()

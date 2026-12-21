@@ -14,19 +14,19 @@ Proofnote connects disputed wording to the conversation. Check who spoke, compar
 
 ## Technical approach
 
-A local Vite server asks Gemini to compare both records for contradictions, unsupported claims, uncertainty and omissions. Zod checks response structure. TypeScript locates unique quotes and prevents overlapping edits. React preserves the original for undo. Replay uses a saved Gemini response from an earlier prompt. Changing either document disables replay.
+A local Vite server asks Gemini to compare the transcript and draft in both directions. A separate call checks proposed edits against the transcript without seeing the first explanation. If that check fails, the clinician can still review the evidence. Zod checks response structure. TypeScript links unique quotes and blocks overlapping edits. React keeps the original for undo. Replay uses saved responses, including an earlier first prompt. Changing either document disables replay.
 
 ## How I built with AI
 
-Codex agents built the UI and model integration in parallel. A code reviewer found that `5 mg` could match inside `15 mg`. I added boundary checks and a regression test. Gemini and Claude Opus playtested the workflow. Their feedback led to a manual correction path when AI can’t suggest an edit.
+Codex agents built the UI and server in parallel. Gemini and Claude Opus reviewed the flow. One suggested edit turned “as far as I know” into a definite statement. I added the second check and tested it on unseen edits. You can see the rejected suggestion’s evidence in finding 4.
 
 ## Impact
 
-I’d compare time, remaining errors and new errors against unaided review. In [the final eight unseen fictional visits](evaluation/README.md), all nine expected issues surfaced. An earlier run found 27 of 29 but underprioritized three urgent discrepancies.
+I’d measure errors left in the final note, errors introduced and review time against unaided review. In [ten unseen fictional visits](evaluation/README.md), Proofnote found all eight expected discrepancies and marked one routine issue urgent. An earlier run missed three urgency flags.
 
 ## Limitations and risks
 
-An exact quote can still be misread. Urgent flags block copying and notify nobody. A false alarm can stall review, and a missed warning may look routine. The app cannot verify audio, chart data or anonymity. Refresh clears the session.
+Both calls use the same model and can share a mistake. A quote proves only that the words appeared. Priority flags notify nobody. Acknowledging one keeps copying off. A clinician can resolve a linked conflict by writing and verifying a correction. Proofnote cannot verify that correction, audio, chart data or anonymity. Refresh clears the session.
 
 ## Next steps
 
@@ -34,4 +34,4 @@ With two weeks, I’d have clinicians label difficult fictional visits, compare 
 
 ## Time spent
 
-About 45 minutes from the first implementation commit through testing. Earlier Proofnote mockups and design reviews spanned about 90 minutes, including automated runs. The recording is still to come.
+About 80 minutes elapsed from the first implementation commit through testing and documentation. Earlier Proofnote mockups and design reviews spanned about 90 minutes, including automated runs. That’s roughly 2 hours 50 minutes before recording.

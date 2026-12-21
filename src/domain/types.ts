@@ -13,6 +13,7 @@ export type Finding = {
   noteQuote: string
   afterQuote: string
   suggestion: string
+  hold?: 'certainty' | 'lost' | 'changed' | 'unclear' | 'unavailable'
   checks: Check[]
 }
 

@@ -58,10 +58,31 @@ test('unlinked, unsupported, uncertain and urgent findings cannot apply a model 
   ] as const) {
     const f = { ...finding, ...change }
     assert.equal(render([f], { 1: apply }), visit.note)
-    if (f.urgent || f.noteQuote !== finding.noteQuote) {
+    if (f.noteQuote !== finding.noteQuote) {
       assert.equal(render([f], { 1: { action: 'edit', text: 'override' } }), visit.note)
     }
     assert.equal(ground(visit, { findings: [f] })[0].suggestion, '')
+  }
+})
+
+test('priority requires a linked human correction, never acknowledgement or a model patch', () => {
+  const urgent = { ...finding, urgent: true }
+  const issues = ground(visit, { findings: [urgent] })
+  for (const action of ['keep', 'apply', 'defer'] as const)
+    assert.equal(unresolved(issues, { 1: { action, text: 'Thursday.' } }).length, 1)
+  for (const text of ['', ' Monday. ', '\u200b', 'Mon\u200bday.'])
+    assert.equal(unresolved(issues, { 1: { action: 'edit', text } }).length, 1)
+  const manual: Review = { 1: { action: 'edit', text: 'Thursday.' } }
+  assert.equal(unresolved(issues, manual).length, 0)
+  assert.equal(render([urgent], manual), 'History\nThursday. Once.')
+  for (const f of [
+    { ...urgent, checks: [] },
+    { ...urgent, kind: 'uncertain' as const },
+    { ...urgent, noteQuote: 'not in note' },
+  ]) {
+    const blocked = ground(visit, { findings: [f] })
+    assert.equal(unresolved(blocked, manual).length, 1)
+    assert.equal(render([f], manual), visit.note)
   }
 })
 
@@ -88,6 +109,29 @@ test('a unique substring inside a word or number is not a valid anchor', () => {
   }
   const partial = { ...finding, checks: [{ ...finding.checks[0], quote: 'day.' }] }
   assert.equal(render([partial], { 1: apply }), visit.note)
+})
+
+test('partial numbers and split characters are not evidence or note targets', () => {
+  for (const [note, noteQuote] of [
+    ['Dose .5 mg.', '5 mg.'],
+    ['Dose 1–5 mg.', '5 mg.'],
+    ['Dose ５．５ mg.', '５ mg.'],
+    ['Dose ٥.5 mg.', '5 mg.'],
+    ['Dose 1/2 mg.', '/2 mg.'],
+    ['🫀', '\ud83e'],
+  ]) {
+    const [target] = ground({ ...visit, note }, { findings: [{ ...finding, noteQuote }] })
+    assert.equal(target.span, null)
+    const checks = [{ ...finding.checks[0], quote: noteQuote }]
+    assert.ok(ground({ ...visit, transcript: note }, { findings: [{ ...finding, checks }] })[0].blocked)
+  }
+})
+
+test('insertions cannot split a sentence, a negation or a measurement', () => {
+  for (const afterQuote of ['No', 'Dose 5', 'Measured 1.']) {
+    const note = 'No fever. Dose 5 mg. Measured 1.5 kg.'
+    assert.ok(ground({ ...visit, note }, { findings: [{ ...gap, afterQuote }] })[0].blocked)
+  }
 })
 
 test('overlapping ranges, shared insertion points and ambiguous anchors are read-only', () => {

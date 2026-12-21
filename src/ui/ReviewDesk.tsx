@@ -184,8 +184,8 @@ export function ReviewDesk({
           ? 'Finding ' + active.id + ' of ' + total + '. ' + active.title
           : 'No findings returned. Check the entire note.'}
       </span>
-      <header className="rd-top">
-        <div className="rd-line rd-frame">
+      <header className="app-header">
+        <div className="app-frame">
           <Brand />
           <span className="rd-mode">
             {mode === 'replay' ? 'Recorded review' : 'Live analysis'} · Fictional visit
@@ -196,7 +196,7 @@ export function ReviewDesk({
           </button>
         </div>
       </header>
-      <main className="rd-frame">
+      <main className="app-frame">
         <div className="rd-bar rd-line">
           <div className="rd-tabs">
             <button aria-pressed={!original} onClick={() => setOriginal(false)}>
@@ -251,7 +251,7 @@ export function ReviewDesk({
           {!mobile && (
             <>
               {panel}
-              <Connector key={id} />
+              {active && <Connector key={id} id={id} />}
             </>
           )}
         </div>

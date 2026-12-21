@@ -6,7 +6,10 @@ body{background:#f4f4f2;color:#181b1a;font:15px/1.45 Geist,Arial,sans-serif;-web
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 button:disabled{cursor:default}
-.brand{display:inline-flex;align-items:center;gap:6px;font-size:24px;font-weight:665;letter-spacing:-1.4px;color:#101311}
+.app-frame{margin-inline:max(3vw,50vw - 756px)}
+.app-header{flex:none;background:white;border-bottom:1px solid #e0e2dd}
+.app-header .app-frame{display:flex;align-items:center;gap:9px;min-height:62px}
+.brand{display:inline-flex;line-height:1.42;align-items:center;gap:6px;font-size:24px;font-weight:665;letter-spacing:-1.4px;color:#101311}
 .brand img{display:block}
 .intake,.preview{
   --line:#d5d7d3;
@@ -24,8 +27,8 @@ button:disabled{cursor:default}
   & p{color:#535a56}
 }
 .intake{
-  & header{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw, (100vw - 1280px) / 2);font-size:14px;color:#545b57}
-  & main{max-width:1280px;width:90%;margin:0 auto;padding:clamp(24px,5vh,70px) 0 28px}
+  & .app-header span{margin-left:auto;font-size:14px;color:#545b57}
+  & main{padding:clamp(24px,5vh,70px) 0 28px}
   & .intro,.run{display:flex;align-items:end;justify-content:space-between;gap:16px}
   & h1{font:490 clamp(38px,3.75vw,56px)/1.1 Serif,Georgia,serif;letter-spacing:-.04em;margin-bottom:10px}
   & h1 span{position:relative}
@@ -71,11 +74,12 @@ button:disabled{cursor:default}
   & ins{background:#dfeee7;color:#235d49;text-decoration:none}
 }
 @media(max-width:800px){
+  .app-header .app-frame{min-height:56px;gap:4px}
   .brand{font-size:20px;gap:3px;letter-spacing:-1px}
   .brand img{width:30px;height:30px}
   .intake{
     & main{padding-top:24px}
-    & header{height:56px;font-size:12px}
+    & .app-header span{font-size:12px}
     & .intro,.run{align-items:stretch;flex-direction:column;gap:8px}
     & .tools{justify-content:flex-end}
     & .documents{grid-template-columns:1fr;gap:12px;margin:4px 0 12px}
@@ -91,7 +95,11 @@ button:disabled{cursor:default}
   }
 }
 @media(prefers-reduced-motion:no-preference){
-  .rd main,.intake main{animation:arrive 190ms ease-out}
+  .rd main,.intake main{animation:dim 220ms ease-out}
+  /* Keep the header solid while the previous workspace fades over the incoming one. */
+  ::view-transition-group(root){animation:none}
+  ::view-transition-new(root){animation:none;mix-blend-mode:normal}
+  ::view-transition-old(root){z-index:1;mix-blend-mode:normal;animation:dim 110ms ease-in reverse both}
   .preview[open],.rd .rd-popup[open]{animation:arrive 155ms ease-out}
   dialog[open]::backdrop{animation:dim 160ms ease-out}
   .rd .rd-passage{animation:reveal 145ms ease-out}

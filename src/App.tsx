@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Intake } from './Intake'
 import { ReviewDesk } from './ui/ReviewDesk'
 import { Preview } from './Preview'
@@ -7,6 +8,13 @@ import type { Analysis, Issue, Review, Visit } from './domain/types'
 import example from '../fixtures/visit.json'
 
 type Session = { visit: Visit; issues: Issue[]; mode: 'live' | 'replay' }
+
+function switchWorkspace(update: () => void) {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return update()
+  }
+  document.startViewTransition(() => flushSync(update))
+}
 
 export function App() {
   const [visit, setVisit] = useState(example)
@@ -18,8 +26,11 @@ export function App() {
   const review = last?.review ?? {}
 
   function start(analysis: Analysis, mode: Session['mode']) {
-    setSession({ visit, issues: ground(visit, analysis), mode })
-    window.scrollTo(0, 0)
+    const issues = ground(visit, analysis)
+    switchWorkspace(() => {
+      setSession({ visit, issues, mode })
+      window.scrollTo(0, 0)
+    })
   }
   function exit(hasDrafts: boolean) {
     if (
@@ -27,9 +38,11 @@ export function App() {
       !confirm('Discard this review? The original text will stay in the editor.')
     )
       return
-    setSession(null)
-    setFocus(null)
-    setHistory([])
+    switchWorkspace(() => {
+      setSession(null)
+      setFocus(null)
+      setHistory([])
+    })
   }
 
   if (!session) return <Intake visit={visit} setVisit={setVisit} start={start} />

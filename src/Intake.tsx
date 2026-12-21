@@ -80,11 +80,13 @@ export function Intake({ visit, setVisit, start }: Props) {
 
   return (
     <div className="intake">
-      <header>
-        <Brand />
-        <span>Fictional visits only</span>
+      <header className="app-header">
+        <div className="app-frame">
+          <Brand />
+          <span>Fictional visits only</span>
+        </div>
       </header>
-      <main>
+      <main className="app-frame">
         <div className="intro">
           <div>
             <h1>

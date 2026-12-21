@@ -27,9 +27,6 @@
   }
   & .rd-line {display:flex; align-items:center; gap:9px}
   & .rd-sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  & .rd-frame {width:min(94%,1512px); margin-inline:auto}
-  & .rd-top {border-bottom:1px solid #e0e2dd; background:white}
-  & .rd-top .rd-frame {min-height:62px}
   & .rd-mode {margin:0 auto 0 16px; padding-left:22px; border-left:1px solid var(--line); color:var(--weak)}
   & main {display:flex; flex:1; min-height:0; flex-direction:column}
   & .rd-bar {min-height:64px; flex-wrap:wrap; padding-block:9px}
@@ -74,8 +71,17 @@
     font-size:11px; background:white; border:1px solid var(--tone); color:var(--tone); user-select:none;
   }
   & .rd-claim[aria-current=true] sup {background:var(--tone); color:white}
-  & .rd-connector {position:absolute; inset:0; width:100%; height:100%; pointer-events:none; fill:none; stroke:var(--red); stroke-width:1.4}
-  & .rd-body:has(.rd-claim[aria-current=true][data-open=false]) .rd-connector {stroke:var(--green)}
+  & .rd-body {--link:var(--red)}
+  & .rd-body:has(.rd-claim[aria-current=true][data-open=false]) {--link:var(--green)}
+  & .rd-connector {position:absolute; inset:0; width:100%; height:100%; pointer-events:none; fill:none; stroke:var(--link); stroke-width:1.4}
+  & .rd-pin {
+    position:absolute;grid-area:1/1/2/2;right:-10px;top:10px;flex-direction:column;gap:1px;
+    min-width:32px;padding:6px;border-radius:18px;color:white;background:var(--link);
+    box-shadow:0 0 0 2px white,0 2px 8px #0002;font-size:13px;font-weight:650;
+  }
+  & .rd-pin[data-edge=below] {top:auto;bottom:10px;flex-direction:column-reverse}
+  & .rd-pin[data-edge=below] svg {transform:rotate(180deg)}
+  & .rd-pin:enabled:hover {background:var(--ink);color:white}
   & .rd-detail {padding:0 8px 12px 0}
   & .rd-heading {justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:2px}
   & .rd-heading button {padding-inline:4px; color:var(--weak)}
@@ -162,9 +168,8 @@
     & .rd-paper {padding:22px}
   }
   @media (max-width:800px) {
-    & .rd-top .rd-frame {min-height:56px; gap:4px}
-    & .rd-top button:first-of-type {margin-left:auto}
-    & .rd-mode, & .rd-top .rd-btn svg, & .rd-mast span {display:none}
+    & .app-header button:first-of-type {margin-left:auto}
+    & .rd-mode, & .app-header .rd-btn svg, & .rd-mast span {display:none}
     & .rd-bar {gap:6px; font-size:13px}
     & .rd-tabs {margin-right:auto}
     & .rd-tabs button {padding:4px 9px}
@@ -202,9 +207,7 @@
     & footer {font-size:11px}
   }
   @media (max-width:390px) {
-    & .rd-top .brand {font-size:20px}
-    & .rd-top .brand img {width:30px; height:30px}
-    & .rd-top button {font-size:12px; padding-inline:6px}
+    & .app-header button {font-size:12px; padding-inline:6px}
     & .rd-sheetbar {font-size:13px}
     & .rd-detail {padding-inline:13px}
     & .rd-actions svg {display:none}

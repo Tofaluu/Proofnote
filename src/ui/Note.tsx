@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
-import { FileText } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { ArrowUp, FileText } from 'lucide-react'
 import { pending, segments } from '../domain/review'
 import type { Issue, Review } from '../domain/types'
 import { status } from './Finding'
@@ -86,9 +86,21 @@ export function Note({ note, issues, review, original, active, select, jump }: P
   )
 }
 
-// Draw only between visible endpoints. Recompute when an excerpt, font or scroll position changes.
-export function Connector() {
+// When the marker leaves the paper, route its line to a return button at that edge.
+export function Connector({ id }: { id: number }) {
   const ref = useRef<SVGSVGElement>(null)
+  const pin = useRef<HTMLButtonElement>(null)
+  const [edge, setEdge] = useState<'above' | 'below' | null>(null)
+
+  function returnToMarker() {
+    const claim = ref.current?.parentElement?.querySelector<HTMLElement>('.rd-claim[aria-current="true"]')
+    claim?.focus({ preventScroll: true })
+    claim?.querySelector('sup')?.scrollIntoView({
+      block: 'center',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
+  }
+
   useLayoutEffect(() => {
     const svg = ref.current!
     const host = svg.parentElement!
@@ -98,25 +110,36 @@ export function Connector() {
     const path = svg.querySelector('path')!
     function position() {
       const source = detail.querySelector('.rd-evidence:has(.rd-source)')
-      if (!marker || !source || !svg.clientWidth) return path.removeAttribute('d')
+      if (!marker || !svg.clientWidth) return path.removeAttribute('d')
       const frame = svg.getBoundingClientRect()
       const a = marker.getBoundingClientRect()
-      const b = source.getBoundingClientRect()
       const left = page.getBoundingClientRect()
+      const side = a.top < left.top ? 'above' : a.bottom > left.bottom ? 'below' : null
+      if (side !== edge) setEdge(side)
+      if (!source || side !== edge) return path.removeAttribute('d')
+      const b = source.getBoundingClientRect()
       const right = detail.getBoundingClientRect()
-      const y = a.bottom + 12
-      const end = b.top + b.height / 2
-      if (y < left.top + 16 || y >= left.bottom || end <= right.top || end >= right.bottom)
-        return path.removeAttribute('d')
+      const top = Math.max(b.top, right.top)
+      const bottom = Math.min(b.bottom, right.bottom)
+      if (top >= bottom) return path.removeAttribute('d')
+      const endX = b.left - frame.left
+      const endY = (top + bottom) / 2 - frame.top
+      if (pin.current) {
+        const rect = pin.current.getBoundingClientRect()
+        const x = rect.right - frame.left
+        const y = rect.top + rect.height / 2 - frame.top
+        const mid = (x + endX) / 2
+        path.setAttribute('d', `M${x} ${y} C${mid} ${y} ${mid} ${endY} ${endX} ${endY}`)
+        return
+      }
       const bend = left.right - frame.left - 14
       const startX = a.left - frame.left + a.width / 2
-      const startY = y - frame.top
-      const endX = b.left - frame.left
-      const endY = end - frame.top
+      const startY = Math.min(a.bottom + 12, left.bottom - 1) - frame.top
+      const corner = Math.max(0, Math.min(5, startY - (a.bottom - frame.top)))
       const handle = (endX - bend) * 0.6
       path.setAttribute(
         'd',
-        `M${startX} ${startY - 12} v7 q0 5 5 5 H${bend} C${bend + handle} ${startY} ${endX - handle} ${endY} ${endX} ${endY}`,
+        `M${startX} ${a.bottom - frame.top} V${startY - corner} q0 ${corner} ${corner} ${corner} H${bend} C${bend + handle} ${startY} ${endX - handle} ${endY} ${endX} ${endY}`,
       )
     }
     const observer = new ResizeObserver(position)
@@ -134,8 +157,17 @@ export function Connector() {
     }
   })
   return (
-    <svg className="rd-connector" aria-hidden ref={ref}>
-      <path pathLength="1" />
-    </svg>
+    <>
+      <svg className="rd-connector" aria-hidden ref={ref}>
+        <path pathLength="1" />
+      </svg>
+      {edge && (
+        <button ref={pin} className="rd-pin" data-edge={edge} onClick={returnToMarker}
+          aria-label={`Jump to finding ${id} ${edge}`} title={`Finding ${id} is ${edge} · Jump back`}>
+          <ArrowUp aria-hidden />
+          {id}
+        </button>
+      )}
+    </>
   )
 }

@@ -34,4 +34,4 @@ With two weeks, I’d have clinicians label difficult fictional visits, compare 
 
 ## Time spent
 
-About 80 minutes elapsed from the first implementation commit through testing and documentation. Earlier Proofnote mockups and design reviews spanned about 90 minutes, including automated runs. That’s roughly 2 hours 50 minutes before recording.
+I estimate about 1 hour of active work on mockups, design reviews and sprint planning. Implementation, testing and documentation ran from about 3:50 to 5:12 p.m. That brings the total to roughly 2 hours 20 minutes before recording.

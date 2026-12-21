@@ -12,7 +12,7 @@ const kinds = {
 
 export function status(issue: Issue, decision?: Decision) {
   if (!decision) return 'Open'
-  if (decision.action === 'keep') return issue.urgent ? 'Flagged' : 'Kept'
+  if (decision.action === 'keep') return issue.urgent ? 'Acknowledged' : 'Kept'
   return { apply: 'Applied', defer: 'Deferred', edit: 'Edited' }[decision.action]
 }
 
@@ -78,7 +78,7 @@ export function Finding({ issue, visit, decision, decide, draft, setDraft }: Pro
     <>
       {urgent && (
         <p className="rd-alert">
-          <TriangleAlert /> Urgent · Immediate manual review required
+          <TriangleAlert /> AI priority flag · Review now
         </p>
       )}
       <div className="rd-mobile rd-excerpt">
@@ -102,7 +102,7 @@ export function Finding({ issue, visit, decision, decide, draft, setDraft }: Pro
         checked={checked}
         confirm={multiple ? reviewCheck : undefined}
       />
-      <div className="rd-line rd-title" data-open={pending(decision)} aria-live="polite">
+      <div className="rd-line rd-title" data-open={urgent || pending(decision)} aria-live="polite">
         <span className="rd-num">{issue.id}</span>
         <h2>{issue.title}</h2>
         <span>
@@ -190,16 +190,14 @@ export function Finding({ issue, visit, decision, decide, draft, setDraft }: Pro
         </>
       ) : (
         <>
-          {manual && decision?.action !== 'keep' && (
+          {manual && !urgent && decision?.action !== 'keep' && (
             <label className="rd-consent">
               <input
                 type="checkbox"
                 checked={acknowledged}
                 onChange={(e) => setAcknowledged(e.target.checked)}
               />
-              {urgent
-                ? 'I will escalate this for immediate review. No alert is sent.'
-                : 'I independently verified the original wording.'}
+              I independently verified the original wording.
             </label>
           )}
           <div className="rd-actions">
@@ -215,10 +213,10 @@ export function Finding({ issue, visit, decision, decide, draft, setDraft }: Pro
             )}
             <button
               className={manual && !issue.canRewrite ? 'rd-primary' : 'rd-btn'}
-              disabled={locked || (manual && !acknowledged) || decision?.action === 'keep'}
+              disabled={locked || (manual && !urgent && !acknowledged) || decision?.action === 'keep'}
               onClick={() => decide('keep')}
             >
-              {urgent ? 'Flag for immediate review' : 'Keep original'}
+              {urgent ? 'Acknowledge flag' : 'Keep original'}
             </button>
             {issue.canRewrite && (
               <button
@@ -240,10 +238,11 @@ export function Finding({ issue, visit, decision, decide, draft, setDraft }: Pro
               Defer
             </button>
           </div>
-          <p className="rd-hint">
-            {locked && 'One edit covers several checks. Review each first. '}Deferring keeps this open and
-            blocks copying.
-          </p>
+          {decision?.action === 'defer' ? (
+            <p className="rd-hint">Deferred. Resolve this finding before copying.</p>
+          ) : (
+            locked && <p className="rd-hint">Review each source before deciding on the full edit.</p>
+          )}
         </>
       )}
     </>

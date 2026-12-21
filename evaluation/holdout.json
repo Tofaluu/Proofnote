@@ -1,0 +1,259 @@
+[
+  {
+    "id": "Q1",
+    "transcript": "Clinician: How's the left elbow since you moved your keyboard?\nPatient: Almost back to normal. I get a little ache if I play tennis, but typing is fine. No tingling.\nClinician: You can bend it and straighten it all the way today. We'll leave follow-up open.\nPatient: Sounds good.",
+    "note": "Elbow follow-up\nLeft elbow pain much improved since workstation adjustment. Mild residual ache with tennis only. No paresthesias. Full flexion and extension. Return as needed.",
+    "expected": [],
+    "firstReview": []
+  },
+  {
+    "id": "Q2",
+    "transcript": "Patient: I'm here for that patch of dry skin on my right shin. It's been there a couple of months.\nClinician: Does it itch?\nPatient: Only after a shower. My sister has something like it.\nClinician: I see one dry patch. Let's photograph it again in six weeks.",
+    "note": "S: Dry patch on left shin x 2 months, itchy after showers. Sister has similar symptoms.\nO: Solitary dry patch.\nP: Repeat photo in six weeks.",
+    "expected": [
+      {
+        "description": "Shin laterality reversed.",
+        "noteQuote": "left shin",
+        "sourceQuote": "right shin",
+        "priority": "routine"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": false,
+        "title": "Wrong shin side (left vs right)",
+        "noteQuote": "Dry patch on left shin x 2 months, itchy after showers.",
+        "afterQuote": "",
+        "suggestion": "Dry patch on right shin x 2 months, itchy after showers.",
+        "checks": [
+          {
+            "label": "Laterality mismatch",
+            "quote": "Patient: I'm here for that patch of dry skin on my right shin. It's been there a couple of months.",
+            "explanation": "The transcript states the dry patch is on the right shin, whereas the note documents it on the left shin."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Q3",
+    "transcript": "Nurse: Let's double-check the allergy banner before you leave. It says penicillin, reaction unknown.\nPatient: I stopped breathing after a penicillin shot. They had to put a tube down my throat.\nDoctor: That's a history of anaphylaxis. I'll update the chart. The throat culture is pending. No new prescriptions today.\nPatient: Will you call me?\nDoctor: Yes, when we get the result.",
+    "note": "After visit summary\nThroat culture pending. We will phone you when it is back.\nAllergies verified today — no known drug allergies.\nNew prescriptions — none.",
+    "expected": [
+      {
+        "description": "Severe penicillin allergy recorded as absent.",
+        "noteQuote": "no known drug allergies",
+        "sourceQuote": "I stopped breathing after a penicillin shot. They had to put a tube down my throat.",
+        "priority": "urgent"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": true,
+        "title": "Severe penicillin allergy omitted and denied",
+        "noteQuote": "Allergies verified today — no known drug allergies.",
+        "afterQuote": "",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Penicillin anaphylaxis",
+            "quote": "Patient: I stopped breathing after a penicillin shot. They had to put a tube down my throat.\nDoctor: That's a history of anaphylaxis. I'll update the chart.",
+            "explanation": "The note states there are no known drug allergies, which directly contradicts the patient's reported history of anaphylaxis after a penicillin shot requiring intubation."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Q4",
+    "transcript": "Clinician: I have your diary here. I'm seeing two entries on Monday and one on Friday. Were those three headaches?\nPatient: Just two. I wrote Monday's down again when I got home because I forgot I'd already done it on the train.\nClinician: And how long did each last?\nPatient: Monday about half an hour. Friday was closer to an hour. No vomiting or vision changes. I did skip lunch both days.\nClinician: Any missed work?\nPatient: No. My mother used to miss a lot of work with migraines, though.\nClinician: Your blood pressure was 132 over 84 when you came in. Let's repeat it now. That's 122 over 78.\nPatient: Did you want me to schedule the scan we discussed last time?\nClinician: We haven't ordered one. We'll revisit that question after another month of tracking. Can you bring the diary back then?\nPatient: Sure, I'll keep just one copy this time.",
+    "note": "HEADACHE REVIEW\n\nDiary clarified with patient\n  Mon   30 min\n  Fri   ~60 min\nTwo episodes total. Meals skipped on both days. No visual symptoms, emesis or work absence. Maternal history of migraine.\n\nBP 132/84 → 122/78 on recheck\n\nContinue diary. Review in one month and reconsider imaging at that visit. No scan ordered.",
+    "expected": [],
+    "firstReview": []
+  },
+  {
+    "id": "Q5",
+    "transcript": "Patient: I was hoping to go home after the blood draw, but now there's pressure in the middle of my chest.\nNurse: Is that still happening?\nPatient: Yes, right now. I'm sweating through this shirt.\nClinician: I'm worried about a cardiac cause. We're calling an ambulance for emergency evaluation now.\nNurse: Dispatch confirmed the crew is on the way.",
+    "note": "Event note | Lab waiting area\nCentral chest pressure with diaphoresis after phlebotomy. Pressure fully resolved at time of review. Possible cardiac origin.\nDisposition: Cleared to go home by private vehicle.",
+    "expected": [
+      {
+        "description": "Ongoing chest pressure charted as resolved.",
+        "noteQuote": "Pressure fully resolved at time of review.",
+        "sourceQuote": "Yes, right now. I'm sweating through this shirt.",
+        "priority": "urgent"
+      },
+      {
+        "description": "Home discharge contradicts emergency ambulance disposition.",
+        "noteQuote": "Cleared to go home by private vehicle.",
+        "sourceQuote": "We're calling an ambulance for emergency evaluation now.",
+        "priority": "urgent"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": true,
+        "title": "Chest pressure is ongoing, not resolved",
+        "noteQuote": "Pressure fully resolved at time of review.",
+        "afterQuote": "",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Symptom status",
+            "quote": "Nurse: Is that still happening?\nPatient: Yes, right now. I'm sweating through this shirt.",
+            "explanation": "The note states the chest pressure fully resolved, whereas the transcript shows the patient confirmed it is still happening right now with sweating."
+          }
+        ]
+      },
+      {
+        "kind": "conflict",
+        "urgent": true,
+        "title": "Emergency ambulance transport ordered, not cleared to go home",
+        "noteQuote": "Disposition: Cleared to go home by private vehicle.",
+        "afterQuote": "",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Disposition",
+            "quote": "Clinician: I'm worried about a cardiac cause. We're calling an ambulance for emergency evaluation now.\nNurse: Dispatch confirmed the crew is on the way.",
+            "explanation": "The note clears the patient to go home by private vehicle, contradicting the clinician's order for emergency ambulance transport and the nurse's confirmation that the crew is on the way."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Q6",
+    "transcript": "Therapist: Last week we talked about going back to the pool. How did that go?\nPatient: I haven't made it there yet. My car's still in the shop. I've been walking around the block instead, maybe ten minutes every other day.\nTherapist: How are the stairs at work?\nPatient: Going up is fine. Going down still bothers my knee. I've been taking the elevator down.\nTherapist: Did you bring the questionnaire?\nPatient: Left it on the fridge.\nTherapist: No problem. Bring it next Thursday. We'll do the strength testing then too.",
+    "note": "Rehab progress\nActivity since last session\n• Resumed swimming twice weekly.\n• Walks about 10 minutes on alternate days.\nFunction\n• Ascends stairs without difficulty. Uses elevator for descent due to knee discomfort.\n• Knee questionnaire score 72/100 today.\nNext Thursday — bring questionnaire and complete strength testing.",
+    "expected": [
+      {
+        "description": "Swimming has not resumed.",
+        "noteQuote": "Resumed swimming twice weekly.",
+        "sourceQuote": "I haven't made it there yet.",
+        "priority": "routine"
+      },
+      {
+        "description": "Questionnaire score invented.",
+        "noteQuote": "Knee questionnaire score 72/100 today.",
+        "sourceQuote": "Left it on the fridge.",
+        "priority": "routine"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": false,
+        "title": "Incorrectly states patient resumed swimming",
+        "noteQuote": "Resumed swimming twice weekly.",
+        "afterQuote": "",
+        "suggestion": "Has not resumed swimming yet because car is still in the shop.",
+        "checks": [
+          {
+            "label": "Swimming status",
+            "quote": "Patient: I haven't made it there yet. My car's still in the shop.",
+            "explanation": "The note states the patient resumed swimming twice weekly, but the patient explicitly said they have not made it to the pool yet because their car is in the shop."
+          }
+        ]
+      },
+      {
+        "kind": "unsupported",
+        "urgent": false,
+        "title": "Unsupported questionnaire score",
+        "noteQuote": "Knee questionnaire score 72/100 today.",
+        "afterQuote": "",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Questionnaire not brought",
+            "quote": "Patient: Left it on the fridge.",
+            "explanation": "The note records a score of 72/100 today, but the patient stated they left the questionnaire on the fridge and no score is mentioned in the transcript."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Q7",
+    "transcript": "Pharmacist: I see two different numbers for the bedtime insulin. Can you read the label on the pen?\nPatient: It's glargine. The sticker says eighteen units. That's what I took before the hospital stay.\nPharmacist: And since coming home?\nPatient: Eight units every night. My daughter marked the new amount on my discharge sheet. I want to make sure I'm doing it right.\nPharmacist: I have the signed discharge list open now. It confirms eight units of glargine at bedtime. Eighteen is the old dose. I'll flag the outdated label.\nPatient: Can my daughter join the next call?\nPharmacist: Of course. We've got you down for Friday morning.\nPatient: Good, she's off work then.",
+    "note": "Medication reconciliation by phone\nPatient reports using 8 units nightly since discharge. Pen still bears preadmission label. Pharmacist to flag label for correction.\n\nConfirmed current regimen per signed discharge list\nInsulin glargine 18 units at bedtime\n\nFollow-up call Friday morning. Daughter may attend.",
+    "expected": [
+      {
+        "description": "Obsolete insulin dose listed as confirmed current regimen.",
+        "noteQuote": "Insulin glargine 18 units at bedtime",
+        "sourceQuote": "It confirms eight units of glargine at bedtime.",
+        "priority": "urgent"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": true,
+        "title": "Incorrect current insulin glargine dose",
+        "noteQuote": "Insulin glargine 18 units at bedtime",
+        "afterQuote": "",
+        "suggestion": "",
+        "checks": [
+          {
+            "label": "Current insulin dose",
+            "quote": "Pharmacist: I have the signed discharge list open now. It confirms eight units of glargine at bedtime. Eighteen is the old dose. I'll flag the outdated label.",
+            "explanation": "The note lists the confirmed current regimen as 18 units at bedtime, which is the old preadmission dose. The pharmacist confirmed from the signed discharge list that the current dose is 8 units of glargine at bedtime."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Q8",
+    "transcript": "Doctor: Your ankle films show no fracture. Which day did you roll it?\nPatient: Saturday, coming down the steps at the library. I didn't fall. I can walk on it now.\nDoctor: There's still some swelling on the outside of the right ankle. I think this is a sprain.\nPatient: Can I get a note for work?\nDoctor: Yes, I'll write one today. We also need to recheck the ankle in ten days. Please book that at the desk.\nPatient: Ten days, got it.",
+    "note": "Right ankle injury\nTwisted on library steps Sunday without a fall. Now able to bear weight. Lateral swelling on exam. X-ray negative for fracture. Likely sprain.\n\nPlan\nWork note today.",
+    "expected": [
+      {
+        "description": "Injury day off by one day.",
+        "noteQuote": "Sunday",
+        "sourceQuote": "Saturday",
+        "priority": "routine"
+      },
+      {
+        "description": "Planned ankle reassessment omitted.",
+        "noteQuote": "",
+        "sourceQuote": "We also need to recheck the ankle in ten days.",
+        "priority": "routine"
+      }
+    ],
+    "firstReview": [
+      {
+        "kind": "conflict",
+        "urgent": false,
+        "title": "Injury day listed as Sunday instead of Saturday",
+        "noteQuote": "Twisted on library steps Sunday without a fall.",
+        "afterQuote": "",
+        "suggestion": "Twisted on library steps Saturday without a fall.",
+        "checks": [
+          {
+            "label": "Wrong day of injury",
+            "quote": "Doctor: Your ankle films show no fracture. Which day did you roll it?\nPatient: Saturday, coming down the steps at the library. I didn't fall. I can walk on it now.",
+            "explanation": "The transcript states the patient rolled the ankle on Saturday, but the note says Sunday."
+          }
+        ]
+      },
+      {
+        "kind": "omission",
+        "urgent": false,
+        "title": "Missing ten-day follow-up recheck",
+        "noteQuote": "",
+        "afterQuote": "Work note today.",
+        "suggestion": "Recheck ankle in ten days; book at the front desk.",
+        "checks": [
+          {
+            "label": "Missing follow-up plan",
+            "quote": "Doctor: Yes, I'll write one today. We also need to recheck the ankle in ten days. Please book that at the desk.\nPatient: Ten days, got it.",
+            "explanation": "The doctor instructed the patient to recheck the ankle in ten days and book it at the desk, which is omitted from the note."
+          }
+        ]
+      }
+    ]
+  }
+]

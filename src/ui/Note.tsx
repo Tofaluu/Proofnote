@@ -48,6 +48,8 @@ export function Note({ note, issues, review, original, active, select, jump }: P
         {segments(note, issues, original ? {} : review).map(({ issue, text }, i) => {
           if (!issue) return sectionText(text)
           const decision = review[issue.id]
+          // Keep the marker with the final word without adding characters to the note.
+          const tail = text.match(/\S{1,12}$/u)?.[0] ?? ''
           return (
             <span
               key={i}
@@ -58,7 +60,8 @@ export function Note({ note, issues, review, original, active, select, jump }: P
                 text + ', finding ' + issue.id + ', ' + issue.title + ', ' + status(issue, decision)
               }
               aria-current={active === issue}
-              data-open={pending(decision)}
+              data-revised={!original && (decision?.action === 'apply' || decision?.action === 'edit')}
+              data-open={issue.urgent || pending(decision)}
               onClick={() => select(issue)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -67,11 +70,14 @@ export function Note({ note, issues, review, original, active, select, jump }: P
                 }
               }}
             >
-              {text}
-              <sup>
-                {!text && '+'}
-                {issue.id}
-              </sup>
+              {text.slice(0, text.length - tail.length)}
+              <span className="rd-end">
+                {tail}
+                <sup>
+                  {!text && '+'}
+                  {issue.id}
+                </sup>
+              </span>
             </span>
           )
         })}
@@ -129,7 +135,7 @@ export function Connector() {
   })
   return (
     <svg className="rd-connector" aria-hidden ref={ref}>
-      <path />
+      <path pathLength="1" />
     </svg>
   )
 }

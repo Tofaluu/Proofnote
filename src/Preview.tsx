@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, Copy, X } from 'lucide-react'
 import { segments, unresolved } from './domain/review'
 import type { Issue, Review, Visit } from './domain/types'
-import { status } from './ui/Finding'
+import { pending, status } from './ui/Finding'
 
 type Props = {
   visit: Visit
@@ -18,6 +18,7 @@ export function Preview({ visit, issues, review, close }: Props) {
   const parts = segments(visit.note, issues, review)
   const open = unresolved(issues, review)
   const urgent = issues.some((i) => i.urgent)
+  const next = open.find((i) => i.urgent) ?? open[0]
   const changed = (id: number) => ['apply', 'edit'].includes(review[id]?.action ?? '')
   const count = issues.filter((i) => changed(i.id)).length
 
@@ -51,16 +52,17 @@ export function Preview({ visit, issues, review, close }: Props) {
         </p>
         {urgent && (
           <p className="alert">
-            Time-sensitive concern. Contact a clinician immediately. No one has been notified.
+            AI priority flag. Review the source now. Copying is off and no alert was sent.
           </p>
         )}
         {issues.length > 0 && (
-          <details open={!!open.length || urgent}>
+          <details open={urgent || (count === 0 && open.length > 0)}>
             <summary>Review decisions</summary>
             {issues.map((i) => (
-              <button key={i.id} onClick={() => close(i.id)}>
+              <button key={i.id} onClick={() => close(i.id)} data-open={i.urgent || pending(review[i.id])}>
                 <span>
-                  {i.id}. {i.title}
+                  {i.id}. {i.urgent && 'Priority · '}
+                  {i.title}
                 </span>
                 <strong>{status(i, review[i.id])}</strong>
                 <ArrowUpRight />
@@ -68,16 +70,19 @@ export function Preview({ visit, issues, review, close }: Props) {
             ))}
           </details>
         )}
-        <label>
-          <input type="checkbox" checked={diff} onChange={() => setDiff(!diff)} />
-          Show changes
-        </label>
+        {count > 0 && (
+          <label>
+            <input type="checkbox" checked={diff} onChange={() => setDiff(!diff)} /> Show changes
+          </label>
+        )}
         <article>
           {parts.map(({ text, issue }, i) => {
             if (!diff || !issue || !changed(issue.id)) return text
             return (
-              <span key={i}>
-                {issue.noteQuote && <del>{issue.noteQuote}</del>}
+              <span key={i} className="revision">
+                {issue.span && issue.noteQuote && (
+                  <del>{visit.note.slice(issue.span.start, issue.span.end)}</del>
+                )}
                 <ins>{text}</ins>
               </span>
             )
@@ -85,14 +90,16 @@ export function Preview({ visit, issues, review, close }: Props) {
         </article>
       </div>
       <footer>
-        <p role="status">
-          {copied ||
-            (open.length
-              ? 'Resolve open findings before copying.'
-              : urgent
-                ? 'Copy unavailable for urgent cases.'
-                : 'Check the full text. Errors may remain.')}
-        </p>
+        {next ? (
+          <button className="resume" onClick={() => close(next.id)}>
+            Review finding {next.id} <ArrowUpRight />
+          </button>
+        ) : (
+          <p role="status">
+            {copied ||
+              (urgent ? 'Priority flag remains in effect.' : 'Check the full text. Errors may remain.')}
+          </p>
+        )}
         <button className="primary" disabled={!!open.length || urgent} onClick={copy}>
           {copied === 'Draft copied' ? <Check /> : <Copy />}Copy draft
         </button>

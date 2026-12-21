@@ -48,7 +48,7 @@ export function ReviewDesk({
   const active = issues[index]
   const decision = review[id]
   const open = unresolved(issues, review)
-  const priority = open.filter((issue) => issue.urgent)
+  const priority = issues.filter((issue) => issue.urgent)
   const total = issues.length
 
   useLayoutEffect(() => {
@@ -75,6 +75,7 @@ export function ReviewDesk({
   }, [id, decision, focusId])
 
   function select(issue: Issue) {
+    setNotice('')
     setId(issue.id)
     setJump((n) => n + 1)
     setSheet(true)
@@ -93,9 +94,10 @@ export function ReviewDesk({
   }
 
   function decide(action: Decision['action'], text = '') {
+    if (document.activeElement?.matches(':focus-visible')) detail.current?.focus({ preventScroll: true })
+    setNotice('')
     setDraft()
     onDecide(id, { action, text })
-    setNotice('Finding ' + id + ' · ' + status(active, { action, text }))
     setOriginal(false)
     const rest = [...issues.slice(index + 1), ...issues.slice(0, index)]
     const next =
@@ -114,6 +116,15 @@ export function ReviewDesk({
     setNotice('Decision undone')
   }
 
+  const previous = issues.find((item) => item.id === undoId)
+  const receipt =
+    notice ||
+    (previous && (
+      <button className="rd-return" onClick={() => select(previous)} title={previous.title}>
+        {status(previous, review[previous.id])} · Finding {previous.id}
+      </button>
+    ))
+
   const arrows = total > 1 && (
     <>
       <button aria-label="Previous finding" onClick={() => select(issues[(index + total - 1) % total])}>
@@ -126,10 +137,10 @@ export function ReviewDesk({
   )
 
   const panel = (
-    <aside ref={detail} className="rd-detail rd-scroll" aria-label="Evidence review">
+    <aside ref={detail} tabIndex={-1} className="rd-detail rd-scroll" aria-label="Evidence review">
       {mobile && canUndo && (
         <div className="rd-line rd-receipt">
-          <span role="status">{notice}</span>
+          <span role="status">{receipt}</span>
           <button onClick={undo}>
             <Undo2 />
             Undo
@@ -160,6 +171,11 @@ export function ReviewDesk({
 
   return (
     <div className="rd">
+      <span role="status" className="rd-sr-only">
+        {active
+          ? 'Finding ' + active.id + ' of ' + total + '. ' + active.title
+          : 'No findings returned. Check the entire note.'}
+      </span>
       <header className="rd-top">
         <div className="rd-line rd-frame">
           <Brand />
@@ -182,8 +198,8 @@ export function ReviewDesk({
               Original
             </button>
           </div>
-          <span role="status" key={notice} className="rd-notice">
-            {notice}
+          <span role="status" key={notice || undoId} className="rd-notice">
+            {receipt}
           </span>
           <button onClick={undo} disabled={!canUndo}>
             <Undo2 />
@@ -194,7 +210,7 @@ export function ReviewDesk({
               <button className="rd-btn" onClick={() => setPopup('list')}>
                 <List />
                 {open.length} open · {total} total
-                {priority.length > 0 && <b>{priority.length} urgent</b>}
+                {priority.length > 0 && <b>{priority.length} priority</b>}
               </button>
               <div className="rd-marks">
                 {issues.map((issue) => (
@@ -202,7 +218,7 @@ export function ReviewDesk({
                     key={issue.id}
                     aria-label={'Finding ' + issue.id + ', ' + issue.title}
                     title={issue.title}
-                    data-open={pending(review[issue.id])}
+                    data-open={issue.urgent || pending(review[issue.id])}
                     aria-current={issue === active}
                     onClick={() => select(issue)}
                   >
@@ -227,7 +243,7 @@ export function ReviewDesk({
           {!mobile && (
             <>
               {panel}
-              <Connector />
+              <Connector key={id} />
             </>
           )}
         </div>
@@ -275,13 +291,13 @@ export function ReviewDesk({
             {issues.map((issue) => (
               <button
                 key={issue.id}
-                data-open={pending(review[issue.id])}
+                data-open={issue.urgent || pending(review[issue.id])}
                 aria-current={issue === active}
                 onClick={() => select(issue)}
               >
                 <span className="rd-num">{issue.id}</span>
                 <span>
-                  {issue.urgent && <b>Urgent · </b>}
+                  {issue.urgent && <b>Priority · </b>}
                   {issue.title}
                   {!issue.span && ' · Unlinked'}
                 </span>
@@ -303,14 +319,17 @@ export function ReviewDesk({
               separately. Verify your own wording after every change.
             </p>
             <p>
-              If the evidence is unclear, write a correction that preserves uncertainty or defer. Urgent and
+              If the evidence is unclear, write a correction that preserves uncertainty or defer. Priority and
               overlapping findings can’t be edited here.
             </p>
             <p>
               Keep original leaves the draft unchanged. Defer leaves the finding open. You can undo decisions
               or revisit any finding.
             </p>
-            <p>Flag urgent concerns for immediate review. This prototype contacts no one.</p>
+            <p>
+              Review AI priority flags immediately. Acknowledging a flag records that you saw it. It never
+              sends an alert or enables copying. The model can overstate or miss urgency.
+            </p>
             <p>AI may miss errors. Review the whole draft before copying. Use fictional data only.</p>
           </div>
         </Popup>

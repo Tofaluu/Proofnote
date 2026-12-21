@@ -39,6 +39,7 @@ export function Intake({ visit, setVisit, start }: Props) {
 
   async function analyze() {
     setBusy(true)
+    setError('')
     try {
       const response = await fetch('/api/review', {
         method: 'POST',
@@ -89,7 +90,7 @@ export function Intake({ visit, setVisit, start }: Props) {
             <h1>
               Check the <span>draft.</span>
             </h1>
-            <p>Compare a visit note with what was said. You decide what changes.</p>
+            <p>Compare the note with what was said. You decide what changes.</p>
           </div>
           <div className="tools">
             {!sample && (
@@ -117,7 +118,12 @@ export function Intake({ visit, setVisit, start }: Props) {
             ) : busy ? (
               <p>Comparing both documents. This can take up to a minute.</p>
             ) : available === false ? (
-              <p>Live review needs a server key. The recorded example works offline.</p>
+              <p>
+                Live review needs a server key.{' '}
+                {sample
+                  ? 'Try the recorded review without sending data.'
+                  : 'Restore the example to try a recorded review.'}
+              </p>
             ) : (
               <p>Live review sends both texts to Gemini. Never paste real patient data.</p>
             )}

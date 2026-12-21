@@ -52,14 +52,20 @@ try {
   await click('Recorded example')
   await fits()
   assert.ok(await button('Apply full edit').isDisabled())
-  await check()
+  await page.locator('.rd-consent input').focus()
+  await page.keyboard.press('Space')
+  assert.ok(await page.locator('.rd-consent input').evaluate((el) => el === document.activeElement))
   assert.equal(await page.locator('.rd-source').count(), 1)
   assert.ok((await page.locator('.rd-source mark').innerText()).includes(replay.findings[0].checks[1].quote))
   assert.ok(await button('Apply full edit').isDisabled())
-  await check()
-  await click('Apply full edit')
+  await page.keyboard.press('Space')
+  await button('Apply full edit').focus()
+  await page.keyboard.press('Enter')
   assert.equal(await page.locator('.rd-source').count(), 1)
   assert.ok((await page.locator('.rd-source mark').innerText()).includes(replay.findings[1].checks[0].quote))
+  await click('Applied · Finding 1')
+  assert.ok(await button('Apply full edit').isDisabled())
+  assert.ok((await page.locator('.rd-source mark').innerText()).includes(replay.findings[0].checks[0].quote))
   assert.ok((await page.locator('.rd-copy').innerText()).includes(replay.findings[0].suggestion))
   await click('Original')
   assert.ok((await page.locator('.rd-copy').innerText()).includes(replay.findings[0].noteQuote))
@@ -94,6 +100,7 @@ try {
   }
   await click('Preview note')
   assert.ok(await button('Copy draft').isEnabled())
+  assert.equal(await page.locator('.preview details').evaluate((el) => el.open), false)
   assert.ok((await page.locator('.preview article').innerText()).includes('Updated text.'))
   assert.ok((await page.locator('.preview article').innerText()).includes('Product unconfirmed.'))
   await click('Copy draft')
@@ -114,13 +121,22 @@ try {
   console.log('Recorded review, manual checks, editing, defer, preview and undo passed')
 
   await resize(390)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload()
   await fits()
+  assert.ok(
+    await button('Recorded example').evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
+  )
   await click('Recorded example')
   await click('Review 7 findings')
+  assert.equal(await page.evaluate(() => document.getAnimations().length), 0)
   await click('Full conversation')
   await click('Close full conversation')
   await click('Defer')
+  await page.keyboard.press('Escape')
+  await click('Preview note')
+  await click('Review finding 1')
+  assert.ok(await button('Defer').isDisabled())
   await page.keyboard.press('Escape')
   await fits()
   await resize(320)
@@ -142,22 +158,66 @@ try {
   await page.getByText('Review failed').waitFor()
   fail = false
   await click('Run live review')
-  await page.getByText('No findings returned').waitFor()
+  await page.getByRole('heading', { name: 'No findings returned' }).waitFor()
   assert.deepEqual(requests, [visit, visit])
   await click('New visit')
+  // The review must follow the submitted records, regardless of layout or order.
+  const custom = {
+    transcript: 'A-2 / mañana → phone only.\n[other] today is mine.\nA-2 / Friday, yes.',
+    note: '☎ / timing\nArriving today.\nOffice visit.\n' + 'Other text. '.repeat(250),
+  }
+  const make = (quote, noteQuote, suggestion) => ({
+    kind: 'conflict',
+    urgent: false,
+    title: noteQuote,
+    noteQuote,
+    afterQuote: '',
+    suggestion,
+    checks: [{ label: 'Source', quote, explanation: 'Compare both texts.' }],
+  })
+  response = {
+    findings: [
+      make('A-2 / mañana → phone only.', 'Office visit.', 'Phone only.'),
+      make('A-2 / Friday, yes.', 'Arriving today.', 'Friday.'),
+    ],
+  }
+  await page.getByLabel('Visit transcript').fill(custom.transcript)
+  await page.getByLabel('Draft note').fill(custom.note)
+  await click('Run live review')
+  await click('Apply edit')
+  await click('Apply edit')
+  await click('Preview note')
+  await page.getByLabel('Show changes').uncheck()
+  assert.equal(
+    await page.locator('.preview article').textContent(),
+    custom.note.replace('Arriving today.', 'Friday.').replace('Office visit.', 'Phone only.'),
+  )
+  assert.deepEqual(requests.at(-1), custom)
+  await page.keyboard.press('Escape')
+  page.once('dialog', (dialog) => dialog.accept())
+  await click('New visit')
+  await page.getByLabel('Visit transcript').fill(visit.transcript)
+  await page.getByLabel('Draft note').fill(visit.note)
   response = {
     findings: [
       {
         ...replay.findings[0],
         urgent: true,
         noteQuote: visit.note,
-        checks: [{ label: 'When', quote: visit.transcript, explanation: 'Timing' }],
+        checks: [
+          { label: 'When', quote: visit.transcript, explanation: 'Timing' },
+          { label: 'Context', quote: 'Later today.', explanation: 'Check context' },
+        ],
       },
     ],
   }
   await click('Run live review')
+  await resize(391)
+  await click('Review 1 finding')
+  assert.ok(await button('Acknowledge flag').isDisabled())
   await check()
-  await click('Flag for immediate review')
+  await check()
+  await click('Acknowledge flag')
   await click('Preview note')
   assert.ok(await button('Copy draft').isDisabled())
   assert.deepEqual(errors, [])

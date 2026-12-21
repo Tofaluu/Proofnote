@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowUpRight, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, X } from 'lucide-react'
 import type { Evidence, Span } from '../domain/types'
 
 export function Popup({
@@ -136,6 +136,7 @@ type TranscriptProps = {
 export function Transcript({ transcript, checks, current, select, checked, confirm }: TranscriptProps) {
   const [full, setFull] = useState(false)
   const active = checks[current]
+  const reviewed = checked.filter(Boolean).length
   return (
     <>
       <div className="rd-line rd-heading">
@@ -149,7 +150,8 @@ export function Transcript({ transcript, checks, current, select, checked, confi
           {checks.map(({ label, span }, i) => (
             <button key={i} className="rd-btn" aria-pressed={i === current} onClick={() => select(i)}>
               {label || 'Check ' + (i + 1)}
-              <span>{checked[i] ? 'Reviewed' : span ? location(transcript, span.start) : 'Unlinked'}</span>
+              {checked[i] && <Check aria-label="Reviewed" />}
+              <span>{span ? location(transcript, span.start) : 'Unlinked'}</span>
             </button>
           ))}
         </div>
@@ -161,9 +163,18 @@ export function Transcript({ transcript, checks, current, select, checked, confi
       )}
       <p className="rd-reason">{active?.explanation}</p>
       {confirm && active && (
-        <label key={'confirm-' + current} className="rd-consent">
-          <input type="checkbox" checked={checked[current]} onChange={confirm} />I reviewed{' '}
-          {checks.length > 1 ? 'check ' + (current + 1) + ' of ' + checks.length : 'the source'} manually
+        <label className="rd-consent rd-confirm">
+          <input
+            type="checkbox"
+            aria-label={'I checked ' + active.label}
+            checked={checked[current]}
+            onChange={confirm}
+          />
+          <span>I checked this source</span>
+          <small>
+            {reviewed} of {checks.length} checked
+          </small>
+          {!checked[current] && reviewed < checks.length - 1 && <ArrowRight aria-hidden />}
         </label>
       )}
       {full && <Conversation transcript={transcript} span={active?.span} close={() => setFull(false)} />}

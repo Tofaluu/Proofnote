@@ -35,7 +35,7 @@ export function ground(visit: Visit, analysis: Analysis): Issue[] {
       span: locate(visit.transcript, check.quote),
     }))
     let blocked: string | null = null
-    if (f.urgent) blocked = 'Time-sensitive concern. Bring this to a clinician immediately.'
+    if (f.urgent) blocked = 'Check the discrepancy now. No alert was sent. Copying stays off for this visit.'
     else if (!span) blocked = 'No unique match in the note. Check the original wording.'
     else if (f.kind === 'unsupported') blocked = 'No support established. Check the source record.'
     else if (f.kind === 'uncertain')

@@ -21,6 +21,8 @@ try {
     })
   })
   page.setDefaultTimeout(4500)
+  // Vite optimizes dependencies on the first visit after npm ci.
+  page.setDefaultNavigationTimeout(30000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (msg) => {

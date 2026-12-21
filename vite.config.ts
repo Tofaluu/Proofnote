@@ -7,10 +7,16 @@ export default defineConfig(({ mode }) => {
   return {
     server: { host: '127.0.0.1', cors: false },
     preview: { host: '127.0.0.1', cors: false },
-    plugins: [{
-      name: 'proofnote-api',
-      configureServer(server) { server.middlewares.use(api(key)) },
-      configurePreviewServer(server) { server.middlewares.use(api(key)) },
-    }],
+    plugins: [
+      {
+        name: 'proofnote-api',
+        configureServer(server) {
+          server.middlewares.use(api(key))
+        },
+        configurePreviewServer(server) {
+          server.middlewares.use(api(key))
+        },
+      },
+    ],
   }
 })

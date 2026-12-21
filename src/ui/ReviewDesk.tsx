@@ -14,29 +14,41 @@ type Props = {
   review: Review
   onDecide: (id: number, decision: Decision) => void
   onUndo: () => void
-  canUndo: boolean
+  undoId?: number
   onPreview: () => void
-  onExit: () => void
+  onExit: (hasDrafts: boolean) => void
   mode: 'live' | 'replay'
   focusId: number | null
 }
 
-export function ReviewDesk({ visit, issues, review, onDecide, onUndo, canUndo,
-  onPreview, onExit, mode, focusId }: Props) {
+export function ReviewDesk({
+  visit,
+  issues,
+  review,
+  onDecide,
+  onUndo,
+  undoId,
+  onPreview,
+  onExit,
+  mode,
+  focusId,
+}: Props) {
   const [mobile, setMobile] = useState(() => matchMedia('(max-width: 800px)').matches)
   const [sheet, setSheet] = useState(false)
   const [popup, setPopup] = useState<'guide' | 'list' | 'transcript' | null>(null)
   const [original, setOriginal] = useState(false)
-  const [id, setId] = useState(() => (issues.find(issue => issue.urgent) ?? issues[0])?.id)
+  const [id, setId] = useState(() => (issues.find((issue) => issue.urgent) ?? issues[0])?.id)
   const [notice, setNotice] = useState('')
+  const [drafts, setDrafts] = useState<Record<number, string | undefined>>({})
+  const unfinished = issues.find((item) => drafts[item.id] !== undefined)
   const [jump, setJump] = useState(0)
-  const history = useRef<number[]>([])
+  const canUndo = undoId !== undefined
   const detail = useRef<HTMLElement>(null)
-  const index = issues.findIndex(issue => issue.id === id)
+  const index = issues.findIndex((issue) => issue.id === id)
   const active = issues[index]
   const decision = review[id]
   const open = unresolved(issues, review)
-  const priority = open.filter(issue => issue.urgent)
+  const priority = open.filter((issue) => issue.urgent)
   const total = issues.length
 
   useLayoutEffect(() => {
@@ -52,7 +64,7 @@ export function ReviewDesk({ visit, issues, review, onDecide, onUndo, canUndo,
   useLayoutEffect(() => {
     if (focusId !== null) {
       setId(focusId)
-      setJump(n => n + 1)
+      setJump((n) => n + 1)
       setSheet(true)
       setOriginal(false)
     }
@@ -64,126 +76,246 @@ export function ReviewDesk({ visit, issues, review, onDecide, onUndo, canUndo,
 
   function select(issue: Issue) {
     setId(issue.id)
-    setJump(n => n + 1)
+    setJump((n) => n + 1)
     setSheet(true)
     setPopup(null)
     if (detail.current) detail.current.scrollTop = 0
   }
 
+  function setDraft(value?: string) {
+    setDrafts((previous) => ({ ...previous, [id]: value }))
+  }
+
+  function preview() {
+    if (!unfinished) return onPreview()
+    select(unfinished)
+    setNotice('Save or cancel your edit first')
+  }
+
   function decide(action: Decision['action'], text = '') {
-    history.current.push(id)
+    setDraft()
     onDecide(id, { action, text })
     setNotice('Finding ' + id + ' · ' + status(active, { action, text }))
     setOriginal(false)
     const rest = [...issues.slice(index + 1), ...issues.slice(0, index)]
-    const next = rest.find(item => item.urgent && !review[item.id])
-      ?? rest.find(item => !review[item.id])
-      ?? rest.find(item => pending(review[item.id]))
+    const next =
+      rest.find((item) => item.urgent && !review[item.id]) ??
+      rest.find((item) => !review[item.id]) ??
+      rest.find((item) => pending(review[item.id]))
     if (next) select(next)
     else setSheet(false)
   }
 
   function undo() {
-    const previous = history.current.pop()
+    if (undoId === undefined) return
     onUndo()
-    if (previous !== undefined) setId(previous)
+    setId(undoId)
     setOriginal(false)
     setNotice('Decision undone')
   }
 
-  const arrows = total > 1 && <>
-    <button aria-label="Previous finding" onClick={() => select(issues[(index + total - 1) % total])}><ChevronLeft /></button>
-    <button aria-label="Next finding" onClick={() => select(issues[(index + 1) % total])}><ChevronRight /></button>
-  </>
+  const arrows = total > 1 && (
+    <>
+      <button aria-label="Previous finding" onClick={() => select(issues[(index + total - 1) % total])}>
+        <ChevronLeft />
+      </button>
+      <button aria-label="Next finding" onClick={() => select(issues[(index + 1) % total])}>
+        <ChevronRight />
+      </button>
+    </>
+  )
 
-  const panel = <aside ref={detail} className="rd-detail rd-scroll" aria-label="Evidence review">
-    {mobile && canUndo && <div className="rd-line rd-receipt">
-      <span role="status">{notice}</span>
-      <button onClick={undo}><Undo2 />Undo</button>
-    </div>}
-    {active ? <Finding key={id + '-' + decision?.action + '-' + decision?.text} issue={active} visit={visit}
-      decision={decision} decide={decide} /> :
-      <>
-        <h2>No findings returned</h2>
-        <p>Compare the whole note with the transcript. The review may have missed errors.</p>
-        <button className="rd-btn" onClick={() => setPopup('transcript')}>Full conversation</button>
-      </>}
-  </aside>
-
-  return <div className="rd">
-    <header className="rd-top">
-      <div className="rd-line rd-frame">
-        <Brand />
-        <span className="rd-mode">{mode === 'replay' ? 'Recorded review' : 'Live analysis'} · Fictional visit</span>
-        <button onClick={() => setPopup('guide')}>Guide</button>
-        <button className="rd-btn" onClick={onPreview}>Preview note <ChevronRight /></button>
-      </div>
-    </header>
-    <main className="rd-frame">
-      <div className="rd-bar rd-line">
-        <div className="rd-tabs">
-          <button aria-pressed={!original} onClick={() => setOriginal(false)}>Working note</button>
-          <button aria-pressed={original} onClick={() => setOriginal(true)}>Original</button>
-        </div>
-        <span role="status" key={notice} className="rd-notice">{notice}</span>
-        <button onClick={undo} disabled={!canUndo}><Undo2 />Undo</button>
-        {total > 0 && <nav aria-label="Findings" className="rd-line">
-          <button className="rd-btn" onClick={() => setPopup('list')}>
-            <List />{open.length} open · {total} total
-            {priority.length > 0 && <b>{priority.length} urgent</b>}
+  const panel = (
+    <aside ref={detail} className="rd-detail rd-scroll" aria-label="Evidence review">
+      {mobile && canUndo && (
+        <div className="rd-line rd-receipt">
+          <span role="status">{notice}</span>
+          <button onClick={undo}>
+            <Undo2 />
+            Undo
           </button>
-          <div className="rd-marks">
-            {issues.map(issue => <button key={issue.id} aria-label={'Finding ' + issue.id + ', ' + issue.title}
-              title={issue.title} data-open={pending(review[issue.id])} aria-current={issue === active}
-              onClick={() => select(issue)}>{issue.id}</button>)}
+        </div>
+      )}
+      {active ? (
+        <Finding
+          key={id + '-' + decision?.action + '-' + decision?.text}
+          issue={active}
+          visit={visit}
+          draft={drafts[id]}
+          setDraft={setDraft}
+          decision={decision}
+          decide={decide}
+        />
+      ) : (
+        <>
+          <h2>No findings returned</h2>
+          <p>Compare the whole note with the transcript. The review may have missed errors.</p>
+          <button className="rd-btn" onClick={() => setPopup('transcript')}>
+            Full conversation
+          </button>
+        </>
+      )}
+    </aside>
+  )
+
+  return (
+    <div className="rd">
+      <header className="rd-top">
+        <div className="rd-line rd-frame">
+          <Brand />
+          <span className="rd-mode">
+            {mode === 'replay' ? 'Recorded review' : 'Live analysis'} · Fictional visit
+          </span>
+          <button onClick={() => setPopup('guide')}>Guide</button>
+          <button className="rd-btn" onClick={preview}>
+            {unfinished ? 'Finish edit' : 'Preview note'} <ChevronRight />
+          </button>
+        </div>
+      </header>
+      <main className="rd-frame">
+        <div className="rd-bar rd-line">
+          <div className="rd-tabs">
+            <button aria-pressed={!original} onClick={() => setOriginal(false)}>
+              Working note
+            </button>
+            <button aria-pressed={original} onClick={() => setOriginal(true)}>
+              Original
+            </button>
           </div>
-          {arrows}
-        </nav>}
-      </div>
-      <div className="rd-body">
-        <Note note={visit.note} issues={issues} review={review} original={original} active={active}
-          jump={jump} select={select} />
-        {!mobile && <>{panel}<Connector /></>}
-      </div>
-      {mobile && <button className="rd-primary" onClick={() => {
-        if (!total) setPopup('transcript')
-        else if (open.length) select(pending(decision) ? active : open[0])
-        else onPreview()
-      }}>
-        {!total ? 'No findings · Full conversation' : open.length ?
-          'Review ' + open.length + (open.length === 1 ? ' finding' : ' findings') : 'Preview reviewed note'} <ChevronRight />
-      </button>}
-      <footer className="rd-line">
-        <span>{mode === 'replay' ? 'Fictional replay' : 'Fictional visit'} · Verify against the source</span>
-        <button onClick={onExit}>New visit</button>
-      </footer>
-    </main>
-    {mobile && sheet && active && <Popup title="Evidence review" sheet close={() => setSheet(false)}>
-      <div className="rd-line rd-sheetbar">
-        {arrows}<span>Finding {index + 1} of {total}</span>
-        <button onClick={() => setSheet(false)}>Close <X /></button>
-      </div>
-      {panel}
-    </Popup>}
-    {popup === 'list' && <Popup title="All findings" close={() => setPopup(null)}>
-      <div className="rd-scroll rd-list">
-        {issues.map(issue => <button key={issue.id} data-open={pending(review[issue.id])}
-          aria-current={issue === active} onClick={() => select(issue)}>
-          <span className="rd-num">{issue.id}</span>
-          <span>{issue.urgent && <b>Urgent · </b>}{issue.title}{!issue.span && ' · Unlinked'}</span>
-          <span>{status(issue, review[issue.id])}</span>
-        </button>)}
-      </div>
-    </Popup>}
-    {popup === 'guide' && <Popup title="Review guide" close={() => setPopup(null)}>
-      <div className="rd-scroll rd-guide">
-        <p>Select a numbered passage to compare it with the transcript. The findings list includes passages that couldn’t be linked.</p>
-        <p>Read every source before applying a shared edit. Edit lets you supply your own wording. Check it manually against the conversation.</p>
-        <p>Keep original leaves the draft unchanged. Defer leaves the finding open. You can undo decisions or revisit any finding.</p>
-        <p>Flag urgent concerns for immediate review. This prototype contacts no one.</p>
-        <p>AI may miss errors. Review the whole draft before copying. Use fictional data only.</p>
-      </div>
-    </Popup>}
-    {popup === 'transcript' && <Conversation transcript={visit.transcript} close={() => setPopup(null)} />}
-  </div>
+          <span role="status" key={notice} className="rd-notice">
+            {notice}
+          </span>
+          <button onClick={undo} disabled={!canUndo}>
+            <Undo2 />
+            Undo
+          </button>
+          {total > 0 && (
+            <nav aria-label="Findings" className="rd-line">
+              <button className="rd-btn" onClick={() => setPopup('list')}>
+                <List />
+                {open.length} open · {total} total
+                {priority.length > 0 && <b>{priority.length} urgent</b>}
+              </button>
+              <div className="rd-marks">
+                {issues.map((issue) => (
+                  <button
+                    key={issue.id}
+                    aria-label={'Finding ' + issue.id + ', ' + issue.title}
+                    title={issue.title}
+                    data-open={pending(review[issue.id])}
+                    aria-current={issue === active}
+                    onClick={() => select(issue)}
+                  >
+                    {issue.id}
+                  </button>
+                ))}
+              </div>
+              {arrows}
+            </nav>
+          )}
+        </div>
+        <div className="rd-body">
+          <Note
+            note={visit.note}
+            issues={issues}
+            review={review}
+            original={original}
+            active={active}
+            jump={jump}
+            select={select}
+          />
+          {!mobile && (
+            <>
+              {panel}
+              <Connector />
+            </>
+          )}
+        </div>
+        {mobile && (
+          <button
+            className="rd-primary"
+            onClick={() => {
+              if (!total) setPopup('transcript')
+              else if (open.length) select(pending(decision) ? active : open[0])
+              else preview()
+            }}
+          >
+            {!total
+              ? 'No findings · Full conversation'
+              : open.length
+                ? 'Review ' + open.length + (open.length === 1 ? ' finding' : ' findings')
+                : 'Preview reviewed note'}{' '}
+            <ChevronRight />
+          </button>
+        )}
+        <footer className="rd-line">
+          <span>
+            {mode === 'replay' ? 'Fictional replay' : 'Fictional visit'} · Verify against the source
+          </span>
+          <button onClick={() => onExit(!!unfinished)}>New visit</button>
+        </footer>
+      </main>
+      {mobile && sheet && active && (
+        <Popup title="Evidence review" sheet close={() => setSheet(false)}>
+          <div className="rd-line rd-sheetbar">
+            {arrows}
+            <span>
+              Finding {index + 1} of {total}
+            </span>
+            <button onClick={() => setSheet(false)}>
+              Close <X />
+            </button>
+          </div>
+          {panel}
+        </Popup>
+      )}
+      {popup === 'list' && (
+        <Popup title="All findings" close={() => setPopup(null)}>
+          <div className="rd-scroll rd-list">
+            {issues.map((issue) => (
+              <button
+                key={issue.id}
+                data-open={pending(review[issue.id])}
+                aria-current={issue === active}
+                onClick={() => select(issue)}
+              >
+                <span className="rd-num">{issue.id}</span>
+                <span>
+                  {issue.urgent && <b>Urgent · </b>}
+                  {issue.title}
+                  {!issue.span && ' · Unlinked'}
+                </span>
+                <span>{status(issue, review[issue.id])}</span>
+              </button>
+            ))}
+          </div>
+        </Popup>
+      )}
+      {popup === 'guide' && (
+        <Popup title="Review guide" close={() => setPopup(null)}>
+          <div className="rd-scroll rd-guide">
+            <p>
+              Select a numbered passage to compare it with the transcript. The findings list includes passages
+              that couldn’t be linked.
+            </p>
+            <p>
+              Single corrections show one source. When one edit covers several checks, confirm each
+              separately. Verify your own wording after every change.
+            </p>
+            <p>
+              If the evidence is unclear, write a correction that preserves uncertainty or defer. Urgent and
+              overlapping findings can’t be edited here.
+            </p>
+            <p>
+              Keep original leaves the draft unchanged. Defer leaves the finding open. You can undo decisions
+              or revisit any finding.
+            </p>
+            <p>Flag urgent concerns for immediate review. This prototype contacts no one.</p>
+            <p>AI may miss errors. Review the whole draft before copying. Use fictional data only.</p>
+          </div>
+        </Popup>
+      )}
+      {popup === 'transcript' && <Conversation transcript={visit.transcript} close={() => setPopup(null)} />}
+    </div>
+  )
 }

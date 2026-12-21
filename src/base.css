@@ -78,6 +78,13 @@ button:disabled{cursor:default}
     & footer{font-size:12px}
   }
 }
+@media(prefers-reduced-motion:no-preference){
+  .rd main,.intake main{animation:arrive 190ms ease-out}
+  .preview[open],.rd dialog[open]{animation:arrive 155ms ease-out}
+  .rd .rd-passage{animation:reveal 145ms ease-out}
+}
+@keyframes arrive{from{opacity:.42;transform:translateY(5px)}}
+@keyframes reveal{from{opacity:.5}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }

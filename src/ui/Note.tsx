@@ -16,8 +16,9 @@ type Props = {
 
 function sectionText(text: string) {
   // Preserve the underlying line breaks, including whitespace around inserted spans.
-  return text.split(/((?:^|\n)[ \t]*[^\n:]{1,52}:(?=\s|$))/g)
-    .map((part, i) => i % 2 ? <strong key={i}>{part}</strong> : part)
+  return text
+    .split(/((?:^|\n)[ \t]*(?:[^\n:]{1,52}:(?=\s|$)|[\p{L}][\p{L} &/-]{1,42}(?=\n)))/gu)
+    .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))
 }
 
 export function Note({ note, issues, review, original, active, select, jump }: Props) {
@@ -29,32 +30,54 @@ export function Note({ note, issues, review, original, active, select, jump }: P
     const area = page.getBoundingClientRect()
     const mark = claim.getBoundingClientRect()
     if (mark.top < area.top + 16 || mark.bottom > area.bottom - 20) {
-      page.scrollTop += mark.top - area.top - Math.min(area.height / 3, Math.max(20, area.height - mark.height - 32))
+      page.scrollTop +=
+        mark.top - area.top - Math.min(area.height / 3, Math.max(20, area.height - mark.height - 32))
     }
   }, [active, original, review, jump])
 
-  return <article className="rd-paper rd-scroll" ref={paper} tabIndex={0} aria-label="Visit note">
-    <div className="rd-line rd-mast">
-      <h1>Visit note</h1>
-      <span><FileText />{original ? 'Original draft' : 'Working draft'}</span>
-    </div>
-    <div className="rd-copy">
-      {segments(note, issues, original ? {} : review).map(({ issue, text }, i) => {
-        if (!issue) return sectionText(text)
-        const decision = review[issue.id]
-        return <span key={i} className="rd-claim" role="button" tabIndex={0}
-          aria-label={text + ', finding ' + issue.id + ', ' + issue.title + ', ' + status(issue, decision)}
-          aria-current={active === issue} data-open={pending(decision)}
-          onClick={() => select(issue)}
-          onKeyDown={e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              select(issue)
-            }
-          }}>{text}<sup>{!text && '+'}{issue.id}</sup></span>
-      })}
-    </div>
-  </article>
+  return (
+    <article className="rd-paper rd-scroll" ref={paper} tabIndex={0} aria-label="Visit note">
+      <div className="rd-line rd-mast">
+        <h1>Visit note</h1>
+        <span>
+          <FileText />
+          {original ? 'Original draft' : 'Working draft'}
+        </span>
+      </div>
+      <div className="rd-copy">
+        {segments(note, issues, original ? {} : review).map(({ issue, text }, i) => {
+          if (!issue) return sectionText(text)
+          const decision = review[issue.id]
+          return (
+            <span
+              key={i}
+              className="rd-claim"
+              role="button"
+              tabIndex={0}
+              aria-label={
+                text + ', finding ' + issue.id + ', ' + issue.title + ', ' + status(issue, decision)
+              }
+              aria-current={active === issue}
+              data-open={pending(decision)}
+              onClick={() => select(issue)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  select(issue)
+                }
+              }}
+            >
+              {text}
+              <sup>
+                {!text && '+'}
+                {issue.id}
+              </sup>
+            </span>
+          )
+        })}
+      </div>
+    </article>
+  )
 }
 
 // Draw only between visible endpoints. Recompute when an excerpt, font or scroll position changes.
@@ -75,7 +98,7 @@ export function Connector() {
       const b = source.getBoundingClientRect()
       const left = page.getBoundingClientRect()
       const right = detail.getBoundingClientRect()
-      const y = a.bottom + 9
+      const y = a.bottom + 12
       const end = b.top + b.height / 2
       if (y < left.top + 16 || y >= left.bottom || end <= right.top || end >= right.bottom)
         return path.removeAttribute('d')
@@ -84,8 +107,11 @@ export function Connector() {
       const startY = y - frame.top
       const endX = b.left - frame.left
       const endY = end - frame.top
-      const handle = (endX - bend) * .6
-      path.setAttribute('d', `M${startX} ${startY} H${bend} C${bend + handle} ${startY} ${endX - handle} ${endY} ${endX} ${endY}`)
+      const handle = (endX - bend) * 0.6
+      path.setAttribute(
+        'd',
+        `M${startX} ${startY - 12} v7 q0 5 5 5 H${bend} C${bend + handle} ${startY} ${endX - handle} ${endY} ${endX} ${endY}`,
+      )
     }
     const observer = new ResizeObserver(position)
     observer.observe(page)
@@ -101,5 +127,9 @@ export function Connector() {
       changes.disconnect()
     }
   })
-  return <svg className="rd-connector" aria-hidden ref={ref}><path /></svg>
+  return (
+    <svg className="rd-connector" aria-hidden ref={ref}>
+      <path />
+    </svg>
+  )
 }

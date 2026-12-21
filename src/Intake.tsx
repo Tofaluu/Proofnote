@@ -19,11 +19,17 @@ export function Intake({ visit, setVisit, start }: Props) {
   const sample = visit.note === example.note && visit.transcript === example.transcript
   const complete = visit.note.trim() && visit.transcript.trim()
   const tooLong = visit.note.length > noteLimit || visit.transcript.length > transcriptLimit
-  const warning = tooLong ? 'Shorten the text to fit the limits shown.'
-    : looksIdentifiable(visit.note + '\n' + visit.transcript) ? 'Possible personal details detected. Use fictional text only.' : ''
+  const warning = tooLong
+    ? 'Shorten the text to fit the limits shown.'
+    : looksIdentifiable(visit.note + '\n' + visit.transcript)
+      ? 'Possible personal details detected. Use fictional text only.'
+      : ''
 
   useEffect(() => {
-    fetch('/api/review').then(r => r.json()).then(r => setAvailable(!!r.available)).catch(() => setAvailable(false))
+    fetch('/api/review')
+      .then((r) => r.json())
+      .then((r) => setAvailable(!!r.available))
+      .catch(() => setAvailable(false))
   }, [])
 
   function change(next: Visit) {
@@ -35,7 +41,9 @@ export function Intake({ visit, setVisit, start }: Props) {
     setBusy(true)
     try {
       const response = await fetch('/api/review', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(visit),
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(visit),
       })
       const result = await response.json()
       if (response.ok) return start(result, 'live')
@@ -47,48 +55,105 @@ export function Intake({ visit, setVisit, start }: Props) {
   }
 
   function document(field: keyof Visit, title: string, limit: number) {
-    return <label className={'document ' + field}>
-      <span>{field === 'note' ? <FileText/> : <AudioLines/>}{title}
-        <small>{visit[field].length.toLocaleString('en-US')} / {limit.toLocaleString('en-US')}</small>
-      </span>
-      <textarea value={visit[field]} placeholder={'Paste a fictional ' + title.toLowerCase() + '…'}
-        aria-label={title} spellCheck={false} disabled={busy}
-        onChange={event => change({...visit, [field]: event.target.value})} />
-    </label>
+    return (
+      <label className={'document ' + field}>
+        <span>
+          {field === 'note' ? <FileText /> : <AudioLines />}
+          {title}
+          <small>
+            {visit[field].length.toLocaleString('en-US')} / {limit.toLocaleString('en-US')}
+          </small>
+        </span>
+        <textarea
+          autoComplete="off"
+          value={visit[field]}
+          placeholder={'Paste a fictional ' + title.toLowerCase() + '…'}
+          aria-label={title}
+          spellCheck={false}
+          disabled={busy}
+          onChange={(event) => change({ ...visit, [field]: event.target.value })}
+        />
+      </label>
+    )
   }
 
-  return <div className="intake">
-    <header><Brand/><span>Fictional visits only</span></header>
-    <main>
-      <div className="intro">
-        <div>
-          <h1>Check the <span>draft.</span></h1>
-          <p>Compare a visit note with what was said. You decide what changes.</p>
+  return (
+    <div className="intake">
+      <header>
+        <Brand />
+        <span>Fictional visits only</span>
+      </header>
+      <main>
+        <div className="intro">
+          <div>
+            <h1>
+              Check the <span>draft.</span>
+            </h1>
+            <p>Compare a visit note with what was said. You decide what changes.</p>
+          </div>
+          <div className="tools">
+            {!sample && (
+              <button disabled={busy} onClick={() => change(example)}>
+                <RotateCcw />
+                Restore example
+              </button>
+            )}
+            <button
+              disabled={busy || (!visit.note && !visit.transcript)}
+              onClick={() => change({ note: '', transcript: '' })}
+            >
+              Clear both
+            </button>
+          </div>
         </div>
-        <div className="tools">
-          {!sample && <button disabled={busy} onClick={() => change(example)}><RotateCcw/>Restore example</button>}
-          <button disabled={busy || (!visit.note && !visit.transcript)} onClick={() => change({note:'',transcript:''})}>Clear both</button>
+        <div className="documents">
+          {document('transcript', 'Visit transcript', transcriptLimit)}
+          {document('note', 'Draft note', noteLimit)}
         </div>
-      </div>
-      <div className="documents">
-        {document('transcript', 'Visit transcript', transcriptLimit)}
-        {document('note', 'Draft note', noteLimit)}
-      </div>
-      <div className="run">
-        <div aria-live="polite">
-          {warning || error ? <p className="alert">{warning || error}</p> :
-            busy ? <p>Comparing both documents. This can take up to a minute.</p> :
-            available === false ? <p>Live review needs a server key. The recorded example works offline.</p> :
-            <p>Live review sends both texts to Gemini. Never paste real patient data.</p>}
+        <div className="run">
+          <div aria-live="polite">
+            {warning || error ? (
+              <p className="alert">{warning || error}</p>
+            ) : busy ? (
+              <p>Comparing both documents. This can take up to a minute.</p>
+            ) : available === false ? (
+              <p>Live review needs a server key. The recorded example works offline.</p>
+            ) : (
+              <p>Live review sends both texts to Gemini. Never paste real patient data.</p>
+            )}
+          </div>
+          <div className="run-actions">
+            {sample && (
+              <button
+                className={available === false ? 'primary' : 'secondary'}
+                disabled={busy}
+                onClick={() => start(replay as Analysis, 'replay')}
+              >
+                <Play />
+                Recorded example
+              </button>
+            )}
+            {available !== false && (
+              <button
+                className="primary"
+                disabled={!complete || !!warning || busy || !available}
+                onClick={analyze}
+              >
+                {busy ? (
+                  <>
+                    <LoaderCircle className="spinner" />
+                    Comparing…
+                  </>
+                ) : (
+                  <>
+                    Run live review <ArrowRight />
+                  </>
+                )}
+              </button>
+            )}
+          </div>
         </div>
-        <div className="run-actions">
-          {sample && <button className={available === false ? 'primary' : 'secondary'} disabled={busy}
-            onClick={() => start(replay as Analysis, 'replay')}><Play/>Recorded example</button>}
-          {available !== false && <button className="primary" disabled={!complete || !!warning || busy || !available} onClick={analyze}>
-            {busy ? <><LoaderCircle className="spinner"/>Comparing…</> : <>Run live review <ArrowRight/></>}
-          </button>}
-        </div>
-      </div>
-    </main>
-  </div>
+      </main>
+    </div>
+  )
 }

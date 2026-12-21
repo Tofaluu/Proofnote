@@ -1,6 +1,17 @@
 import type { Connect } from 'vite'
 import { analyze, model } from './gemini.ts'
-import { looksIdentifiable, visitSchema } from '../src/domain/input.ts'
+import { z } from 'zod'
+import { looksIdentifiable, noteLimit, transcriptLimit } from '../src/domain/input.ts'
+
+const record = (max: number) =>
+  z
+    .string()
+    .max(max)
+    .refine((text) => Boolean(text.trim()))
+export const visitSchema = z.strictObject({
+  transcript: record(transcriptLimit),
+  note: record(noteLimit),
+})
 
 export function api(key: string | undefined): Connect.NextHandleFunction {
   let busy = false
@@ -12,7 +23,8 @@ export function api(key: string | undefined): Connect.NextHandleFunction {
     }
     if (req.method === 'GET') return reply(200, { available: !!key, model })
     if (req.method !== 'POST') return reply(405, { error: 'Use POST.' })
-    if (!key) return reply(503, { error: 'Live review needs a server key. The recorded example is available.' })
+    if (!key)
+      return reply(503, { error: 'Live review needs a server key. The recorded example is available.' })
     if (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)
       return reply(403, { error: 'Open the local app to review a note.' })
     if (req.headers['content-type']?.split(';')[0] !== 'application/json')
@@ -27,7 +39,8 @@ export function api(key: string | undefined): Connect.NextHandleFunction {
         if (body.length > 300000) return reply(413, { error: 'Input too long.' })
       }
       const input = visitSchema.safeParse(JSON.parse(body))
-      if (!input.success) return reply(400, { error: 'Provide both a transcript and a note within the limits.' })
+      if (!input.success)
+        return reply(400, { error: 'Provide both a transcript and a note within the limits.' })
       const { transcript, note } = input.data
       if (looksIdentifiable(transcript + '\n' + note))
         return reply(400, { error: 'Possible personal details detected. Only use fictional text.' })

@@ -27,8 +27,8 @@ export type Issue = Omit<Finding, 'checks'> & {
   checks: Evidence[]
   span: Span | null
   blocked: string | null
+  canRewrite: boolean
 }
 
 export type Decision = { action: 'apply' | 'keep' | 'edit' | 'defer'; text: string }
 export type Review = Partial<Record<number, Decision>>
-

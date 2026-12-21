@@ -160,10 +160,10 @@
     & .rd-paper {padding:18px}
     & .rd-copy {font-size:17px; line-height:1.5}
     & main > .rd-primary {margin-top:7px; min-height:44px}
-    & .rd-sheet {margin:auto auto 0; width:min(100vw,600px); max-height:92dvh; border-radius:18px 18px 0 0}
+    & .rd-sheet {margin:auto auto 0; width:min(100vw,600px); max-height:97dvh; border-radius:18px 18px 0 0}
     & .rd-sheetbar {padding:7px 12px; border-bottom:1px solid var(--line); gap:2px}
     & .rd-sheetbar button:last-child {margin-left:auto}
-    & .rd-detail {padding:14px 18px max(22px,env(safe-area-inset-bottom))}
+    & .rd-detail {padding:10px 18px max(14px,env(safe-area-inset-bottom))}
     & .rd-receipt {justify-content:space-between; margin-bottom:12px; padding:2px 10px; background:white; border:1px solid var(--line); border-radius:6px; font-size:13px}
     & .rd-excerpt {display:block; font-size:13px; font-weight:550; color:var(--weak); margin-bottom:5px}
     & .rd-excerpt p {font:400 16px/1.4 var(--serif); color:var(--ink); margin-top:4px}

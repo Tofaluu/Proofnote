@@ -83,9 +83,10 @@ type TranscriptProps = {
   transcript: string
   checks: Evidence[]
   held: boolean
+  inspect?: boolean
 }
 
-export function Transcript({ transcript, checks, held }: TranscriptProps) {
+export function Transcript({ transcript, checks, held, inspect }: TranscriptProps) {
   const [source, setSource] = useState<Span | null | undefined>()
   return (
     <>
@@ -120,10 +121,12 @@ export function Transcript({ transcript, checks, held }: TranscriptProps) {
           </div>
         ))}
       </div>
-      {!held && checks.some((check) => check.span) && (
+      {!inspect && !held && checks.some((check) => check.span) && (
         <details className="rd-why">
           <summary>Why flagged?</summary>
-          {checks.map(({ span, explanation }, i) => span && <p key={i}>{explanation}</p>)}
+          {[...new Set(checks.flatMap((c) => (c.span ? c.explanation.split('\n') : [])))].map((reason) => (
+            <p key={reason}>{reason}</p>
+          ))}
         </details>
       )}
       {source !== undefined && (

@@ -7,7 +7,14 @@ import { ground } from './domain/review'
 import type { Analysis, Issue, Review, Visit } from './domain/types'
 import example from '../fixtures/visit.json'
 
-type Session = { visit: Visit; issues: Issue[]; mode: 'live' | 'replay' }
+type Session = {
+  revision: number
+  visit: Visit
+  issues: Issue[]
+  links: Analysis['links']
+  mode: 'live' | 'replay'
+  canRun: boolean
+}
 
 function switchWorkspace(update: () => void) {
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -25,10 +32,21 @@ export function App() {
   const last = history.at(-1)
   const review = last?.review ?? {}
 
-  function start(analysis: Analysis, mode: Session['mode']) {
-    const issues = ground(visit, analysis)
+  function start(analysis: Analysis, mode: Session['mode'], canRun: boolean, next = visit) {
+    const issues = ground(next, analysis)
     switchWorkspace(() => {
-      setSession({ visit, issues, mode })
+      setVisit(next)
+      setHistory([])
+      setFocus(null)
+      setPreview(false)
+      setSession({
+        revision: (session?.revision ?? 0) + 1,
+        visit: next,
+        issues,
+        links: analysis.links,
+        mode,
+        canRun,
+      })
       window.scrollTo(0, 0)
     })
   }
@@ -49,6 +67,7 @@ export function App() {
   return (
     <>
       <ReviewDesk
+        key={session.revision}
         {...session}
         review={review}
         focusId={focus}
@@ -64,6 +83,7 @@ export function App() {
       {preview && (
         <Preview
           {...session}
+          replace={(next, analysis) => start(analysis, 'live', true, next)}
           review={review}
           close={(id) => {
             setFocus(id ?? null)

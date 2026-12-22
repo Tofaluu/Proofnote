@@ -1,0 +1,776 @@
+[
+  {
+    "start": 0,
+    "end": 26,
+    "sources": [],
+    "claims": []
+  },
+  {
+    "start": 27,
+    "end": 95,
+    "sources": [
+      {
+        "start": 0,
+        "end": 66
+      },
+      {
+        "start": 67,
+        "end": 154
+      },
+      {
+        "start": 155,
+        "end": 272
+      },
+      {
+        "start": 2321,
+        "end": 2406
+      }
+    ],
+    "claims": [
+      {
+        "label": "Returns with her sister",
+        "lines": [
+          0,
+          1
+        ],
+        "gap": null
+      },
+      {
+        "label": "Follow-up of headaches",
+        "lines": [
+          2
+        ],
+        "gap": null
+      },
+      {
+        "label": "Follow-up of hypertension",
+        "lines": [
+          2,
+          3
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 96,
+    "end": 178,
+    "sources": [
+      {
+        "start": 273,
+        "end": 354
+      },
+      {
+        "start": 413,
+        "end": 521
+      },
+      {
+        "start": 977,
+        "end": 1056
+      }
+    ],
+    "claims": [
+      {
+        "label": "Six weeks of headaches",
+        "lines": [
+          1
+        ],
+        "gap": null
+      },
+      {
+        "label": "Bilateral headaches",
+        "lines": [
+          2
+        ],
+        "gap": null
+      },
+      {
+        "label": "Pressure-like headaches",
+        "lines": [
+          2
+        ],
+        "gap": null
+      },
+      {
+        "label": "Usually in the afternoon",
+        "lines": [
+          0
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 179,
+    "end": 227,
+    "sources": [
+      {
+        "start": 522,
+        "end": 581
+      },
+      {
+        "start": 582,
+        "end": 625
+      },
+      {
+        "start": 626,
+        "end": 705
+      },
+      {
+        "start": 706,
+        "end": 765
+      },
+      {
+        "start": 766,
+        "end": 863
+      },
+      {
+        "start": 864,
+        "end": 937
+      }
+    ],
+    "claims": [
+      {
+        "label": "Headaches occur daily",
+        "lines": [
+          0,
+          1,
+          2
+        ],
+        "gap": "The patient clarified that she talks to her sister daily, while headaches occur about twice a week now."
+      },
+      {
+        "label": "Headaches last one to two hours",
+        "lines": [
+          3,
+          4,
+          5
+        ],
+        "gap": "The patient corrected herself that one to two hours is her time on the register; headaches usually last twenty to thirty minutes."
+      }
+    ]
+  },
+  {
+    "start": 228,
+    "end": 267,
+    "sources": [
+      {
+        "start": 1057,
+        "end": 1116
+      },
+      {
+        "start": 1117,
+        "end": 1205
+      }
+    ],
+    "claims": [
+      {
+        "label": "No associated nausea",
+        "lines": [
+          0,
+          1
+        ],
+        "gap": null
+      },
+      {
+        "label": "No associated visual changes",
+        "lines": [
+          0,
+          1
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 268,
+    "end": 323,
+    "sources": [
+      {
+        "start": 1265,
+        "end": 1333
+      }
+    ],
+    "claims": [
+      {
+        "label": "Traded one shift",
+        "lines": [
+          0
+        ],
+        "gap": null
+      },
+      {
+        "label": "Has not missed a full day of work",
+        "lines": [
+          0
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 325,
+    "end": 339,
+    "sources": [],
+    "claims": []
+  },
+  {
+    "start": 340,
+    "end": 353,
+    "sources": [
+      {
+        "start": 273,
+        "end": 354
+      },
+      {
+        "start": 766,
+        "end": 863
+      }
+    ],
+    "claims": [
+      {
+        "label": "Works retail",
+        "lines": [
+          0,
+          1
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 354,
+    "end": 398,
+    "sources": [
+      {
+        "start": 1406,
+        "end": 1488
+      }
+    ],
+    "claims": [
+      {
+        "label": "Occasionally skips lunch during busy shifts",
+        "lines": [
+          0
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 399,
+    "end": 432,
+    "sources": [
+      {
+        "start": 1334,
+        "end": 1405
+      },
+      {
+        "start": 1406,
+        "end": 1488
+      }
+    ],
+    "claims": [
+      {
+        "label": "No consistent trigger identified",
+        "lines": [
+          0,
+          1
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 433,
+    "end": 476,
+    "sources": [
+      {
+        "start": 1489,
+        "end": 1563
+      }
+    ],
+    "claims": [
+      {
+        "label": "One coffee most mornings",
+        "lines": [
+          0
+        ],
+        "gap": null
+      },
+      {
+        "label": "Previously drank three coffees",
+        "lines": [
+          0
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 477,
+    "end": 515,
+    "sources": [
+      {
+        "start": 1564,
+        "end": 1613
+      },
+      {
+        "start": 1614,
+        "end": 1677
+      }
+    ],
+    "claims": [
+      {
+        "label": "Sleeps about six hours on work nights",
+        "lines": [
+          0,
+          1
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 517,
+    "end": 531,
+    "sources": [],
+    "claims": []
+  },
+  {
+    "start": 532,
+    "end": 581,
+    "sources": [
+      {
+        "start": 1834,
+        "end": 1932
+      },
+      {
+        "start": 1933,
+        "end": 2010
+      },
+      {
+        "start": 2011,
+        "end": 2102
+      }
+    ],
+    "claims": [
+      {
+        "label": "Home BP this morning was 148/90 before breakfast",
+        "lines": [
+          0,
+          1,
+          2
+        ],
+        "gap": "148/90 was the sister's reading testing the cuff; the patient's reading this morning before breakfast was 128/76."
+      }
+    ]
+  },
+  {
+    "start": 582,
+    "end": 606,
+    "sources": [
+      {
+        "start": 2103,
+        "end": 2171
+      }
+    ],
+    "claims": [
+      {
+        "label": "Office BP 132/80 seated",
+        "lines": [
+          0
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 608,
+    "end": 633,
+    "sources": [],
+    "claims": []
+  },
+  {
+    "start": 634,
+    "end": 665,
+    "sources": [
+      {
+        "start": 2172,
+        "end": 2249
+      },
+      {
+        "start": 2321,
+        "end": 2406
+      }
+    ],
+    "claims": [
+      {
+        "label": "Lisinopril 10 mg every morning",
+        "lines": [
+          0,
+          1
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 666,
+    "end": 709,
+    "sources": [
+      {
+        "start": 2407,
+        "end": 2460
+      },
+      {
+        "start": 2461,
+        "end": 2535
+      }
+    ],
+    "claims": [
+      {
+        "label": "Missed one dose last month",
+        "lines": [
+          1
+        ],
+        "gap": null
+      },
+      {
+        "label": "Missed no doses this week",
+        "lines": [
+          0,
+          1
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 710,
+    "end": 749,
+    "sources": [
+      {
+        "start": 2597,
+        "end": 2701
+      },
+      {
+        "start": 2702,
+        "end": 2743
+      },
+      {
+        "start": 2744,
+        "end": 2796
+      }
+    ],
+    "claims": [
+      {
+        "label": "Uses ibuprofen as needed for headaches",
+        "lines": [
+          0,
+          1,
+          2
+        ],
+        "gap": "The patient uses a store-brand pain reliever and does not know if it is ibuprofen until she checks the label."
+      }
+    ]
+  },
+  {
+    "start": 751,
+    "end": 779,
+    "sources": [],
+    "claims": []
+  },
+  {
+    "start": 780,
+    "end": 819,
+    "sources": [
+      {
+        "start": 2797,
+        "end": 2883
+      },
+      {
+        "start": 2884,
+        "end": 2963
+      },
+      {
+        "start": 3034,
+        "end": 3100
+      }
+    ],
+    "claims": [
+      {
+        "label": "Penicillin causes hives in the patient",
+        "lines": [
+          0,
+          1,
+          2
+        ],
+        "gap": "Penicillin caused hives in the patient's mother; the patient reports she has never had penicillin herself."
+      }
+    ]
+  },
+  {
+    "start": 821,
+    "end": 833,
+    "sources": [],
+    "claims": []
+  },
+  {
+    "start": 834,
+    "end": 847,
+    "sources": [
+      {
+        "start": 3182,
+        "end": 3281
+      }
+    ],
+    "claims": [
+      {
+        "label": "Speech clear",
+        "lines": [
+          0
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 848,
+    "end": 860,
+    "sources": [
+      {
+        "start": 3182,
+        "end": 3281
+      }
+    ],
+    "claims": [
+      {
+        "label": "Gait steady",
+        "lines": [
+          0
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 862,
+    "end": 872,
+    "sources": [],
+    "claims": []
+  },
+  {
+    "start": 873,
+    "end": 920,
+    "sources": [
+      {
+        "start": 626,
+        "end": 705
+      },
+      {
+        "start": 3282,
+        "end": 3333
+      },
+      {
+        "start": 3334,
+        "end": 3445
+      }
+    ],
+    "claims": [
+      {
+        "label": "Recurrent headaches",
+        "lines": [
+          0,
+          1
+        ],
+        "gap": null
+      },
+      {
+        "label": "Cause not yet established",
+        "lines": [
+          2
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 921,
+    "end": 965,
+    "sources": [
+      {
+        "start": 3334,
+        "end": 3445
+      }
+    ],
+    "claims": [
+      {
+        "label": "Reviewing timing in relation to work shifts",
+        "lines": [
+          0
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 967,
+    "end": 971,
+    "sources": [],
+    "claims": []
+  },
+  {
+    "start": 972,
+    "end": 1029,
+    "sources": [
+      {
+        "start": 3446,
+        "end": 3533
+      },
+      {
+        "start": 3534,
+        "end": 3603
+      },
+      {
+        "start": 3604,
+        "end": 3665
+      }
+    ],
+    "claims": [
+      {
+        "label": "Neurology referral placed today at the patient’s request",
+        "lines": [
+          0,
+          1,
+          2
+        ],
+        "gap": "The patient asked to review the diary first, and the clinician decided to hold off with no referral placed today."
+      }
+    ]
+  },
+  {
+    "start": 1030,
+    "end": 1087,
+    "sources": [
+      {
+        "start": 3719,
+        "end": 3803
+      }
+    ],
+    "claims": [
+      {
+        "label": "Headache diary to include start time",
+        "lines": [
+          0
+        ],
+        "gap": null
+      },
+      {
+        "label": "Headache diary to include duration",
+        "lines": [
+          0
+        ],
+        "gap": null
+      },
+      {
+        "label": "Headache diary to include meals",
+        "lines": [
+          0
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 1088,
+    "end": 1120,
+    "sources": [
+      {
+        "start": 3876,
+        "end": 3969
+      }
+    ],
+    "claims": [
+      {
+        "label": "Continue home BP log separately",
+        "lines": [
+          0
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 1121,
+    "end": 1145,
+    "sources": [
+      {
+        "start": 3876,
+        "end": 3969
+      }
+    ],
+    "claims": [
+      {
+        "label": "No change to lisinopril",
+        "lines": [
+          0
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 1146,
+    "end": 1210,
+    "sources": [
+      {
+        "start": 4029,
+        "end": 4112
+      },
+      {
+        "start": 4113,
+        "end": 4192
+      }
+    ],
+    "claims": [
+      {
+        "label": "Patient to send a photo of the OTC product label via the portal",
+        "lines": [
+          0,
+          1
+        ],
+        "gap": null
+      }
+    ]
+  },
+  {
+    "start": 1211,
+    "end": 1270,
+    "sources": [
+      {
+        "start": 4193,
+        "end": 4253
+      },
+      {
+        "start": 4254,
+        "end": 4322
+      },
+      {
+        "start": 4323,
+        "end": 4405
+      }
+    ],
+    "claims": [
+      {
+        "label": "Patient to call the clinic Thursday morning with the diary",
+        "lines": [
+          0,
+          1,
+          2
+        ],
+        "gap": "The clinician agreed to call the patient on Friday afternoon to review the diary instead of Thursday morning."
+      }
+    ]
+  }
+]

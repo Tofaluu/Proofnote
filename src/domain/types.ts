@@ -17,7 +17,7 @@ export type Finding = {
   checks: Check[]
 }
 
-export type Analysis = { findings: Finding[] }
+export type Analysis = { findings: Finding[]; links?: import('./sources').SourceLink[] }
 
 export type Span = { start: number; end: number }
 

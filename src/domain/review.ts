@@ -1,7 +1,7 @@
 import type { Analysis, Decision, Issue, Review, Span, Visit } from './types.ts'
 
 // The model supplies quotes, never trusted offsets. A repeated quote is ambiguous.
-function locate(text: string, quote: string): Span | null {
+export function locate(text: string, quote: string): Span | null {
   if (!quote.trim() || /\p{Surrogate}/u.test(quote)) return null
   const start = text.indexOf(quote)
   if (start === -1 || text.indexOf(quote, start + 1) !== -1) return null
@@ -89,7 +89,7 @@ export function ground(visit: Visit, analysis: Analysis): Issue[] {
   return issues
 }
 
-export type Segment = { text: string; issue?: Issue }
+export type Segment = { text: string; start: number; issue?: Issue }
 
 export function segments(note: string, issues: Issue[], review: Review): Segment[] {
   const parts: Segment[] = []
@@ -97,7 +97,7 @@ export function segments(note: string, issues: Issue[], review: Review): Segment
   for (const issue of issues) {
     if (!issue.span) continue
     const { start, end } = issue.span
-    if (start > cursor) parts.push({ text: note.slice(cursor, start) })
+    if (start > cursor) parts.push({ text: note.slice(cursor, start), start: cursor })
     const decision = review[issue.id]
     let text = note.slice(start, end)
     if (
@@ -113,10 +113,10 @@ export function segments(note: string, issues: Issue[], review: Review): Segment
         }
       }
     }
-    parts.push({ text, issue })
+    parts.push({ text, issue, start })
     cursor = end
   }
-  parts.push({ text: note.slice(cursor) })
+  parts.push({ text: note.slice(cursor), start: cursor })
   return parts
 }
 

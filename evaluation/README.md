@@ -28,6 +28,21 @@ The same Gemini model sees the transcript and the original and proposed wording,
 
 In a separate test, four visits each had four proposed edits. The verifier accepted nine faithful edits and held seven unsafe ones in both orders. A reviewer then spotted a suggested rewrite dropping an unverified dose. On four new visits with twelve edits, the verifier let three of six incorrect changes through. I added a general instruction to check for removed facts the transcript never addresses. With that change it held all six and accepted all six faithful edits. Both versions ran before opening the answer key. The earlier sixteen also passed on rerun. Model outputs can vary.
 
+## Do linked passages support the whole sentence?
+
+I used 18 simulated conversations from [ACI-Bench](https://doi.org/10.1038/s41597-023-02487-3) by Yim et al. (2023), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I masked identifiers and had Claude Opus and Gemini each write a SOAP note per visit. I reused those 36 drafts to compare the original sentence links with a second pass that searches for missing context. This is a development comparison. The earlier cases informed the design.
+
+The first version completed 34/36 reviews on the first try and 35/36 after retry. The new version completed 35/36 and 36/36 respectively. I compared the same 1,153 substantive excerpts outside the original flags from the 35 notes both versions processed, even if a new flag appeared. Headings were excluded.
+
+| Claude Opus judgment | Original | With context check |
+| --- | ---: | ---: |
+| Full support from cited lines | 1,038 | 1,061 |
+| Partial support | 78 | 55 |
+| No citation | 37 | 37 |
+| Median review time | 12.3 s | 16.0 s |
+
+The grader saw the transcript and citations, without the app’s verdict or the scribe identity. It changed 19 judgments on unchanged citations. Keeping the original grades in those cases gives 1,062 fully supported excerpts. The headline percentage uses the 1,116 excerpts with citations. This measures evidence coverage, not missed errors, accuracy of every claim, or clinical outcomes. The grader also wrote half the drafts in separate sessions. The raw runs are outside this repository.
+
 ## Inspect a result
 
 The linked files include the source text, expected discrepancies and first parsed responses. The app never loads them. For a fresh run, paste only the decoded `transcript` and `note` values into the editors, preserving line breaks. Pick **Run live review**. Compare issues by meaning, since one sentence can require several checks. Small synthetic samples cannot establish clinical reliability.

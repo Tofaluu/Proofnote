@@ -9,6 +9,28 @@ const localFetch = globalThis.fetch
 const visit = { transcript: 'Patient: I feel better.', note: 'Feels better.' }
 const valid = JSON.stringify(visit)
 
+test('manual checks validate identifiers, IDs and verdicts before export', async (t) => {
+  const app = await serve(t, 'test-key')
+  const edits = [{ id: 3, original: visit.note, proposed: 'Better.' }]
+  const send = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      candidates: [
+        {
+          finishReason: 'STOP',
+          content: { parts: [{ text: JSON.stringify({ results: [{ id: 3, verdict: 'supported' }] }) }] },
+        },
+      ],
+    }),
+  )
+  for (const bad of [[], [...edits, ...edits], [{ ...edits[0], proposed: 'MRN: 987654' }]]) {
+    assert.equal((await app.post(JSON.stringify({ transcript: visit.transcript, edits: bad }))).status, 400)
+  }
+  assert.equal(send.mock.callCount(), 0)
+  const res = await app.post(JSON.stringify({ transcript: visit.transcript, edits }))
+  assert.deepEqual(await res.json(), { results: [{ id: 3, verdict: 'supported' }] })
+  assert.equal(send.mock.callCount(), 1)
+})
+
 async function serve(t: TestContext, key: string | undefined) {
   const handler = api(key)
   const server = createServer((req, res) => handler(req, res, () => res.writeHead(404).end()))

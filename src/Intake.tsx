@@ -1,34 +1,38 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, AudioLines, FileText, LoaderCircle, Play, RotateCcw } from 'lucide-react'
 import { Brand } from './Brand'
-import { looksIdentifiable, noteLimit, transcriptLimit } from './domain/input'
+import { noteLimit, transcriptLimit } from './domain/input'
+import { liveReview, warningFor, unlock, reviewStatus } from './live'
 import type { Analysis, Visit } from './domain/types'
 import example from '../fixtures/visit.json'
 import replay from '../fixtures/replay.json'
+import links from '../fixtures/links.json'
 
 type Props = {
   visit: Visit
   setVisit: (v: Visit) => void
-  start: (a: Analysis, mode: 'live' | 'replay') => void
+  start: (a: Analysis, mode: 'live' | 'replay', canRun: boolean) => void
 }
 
 export function Intake({ visit, setVisit, start }: Props) {
   const [available, setAvailable] = useState<boolean>()
+  const [claims, setClaims] = useState(false)
+  const [locked, setLocked] = useState(false)
+  const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const sample = visit.note === example.note && visit.transcript === example.transcript
   const complete = visit.note.trim() && visit.transcript.trim()
-  const tooLong = visit.note.length > noteLimit || visit.transcript.length > transcriptLimit
-  const warning = tooLong
-    ? 'Shorten the text to fit the limits shown.'
-    : looksIdentifiable(visit.note + '\n' + visit.transcript)
-      ? 'Possible personal details detected. Use fictional text only.'
-      : ''
+  const warning = warningFor(visit)
 
   useEffect(() => {
-    fetch('/api/review')
+    reviewStatus()
       .then((r) => r.json())
-      .then((r) => setAvailable(!!r.available))
+      .then((r) => {
+        setAvailable(!!r.available)
+        setLocked(!!r.locked)
+        setClaims(!!r.claims)
+      })
       .catch(() => setAvailable(false))
   }, [])
 
@@ -41,16 +45,9 @@ export function Intake({ visit, setVisit, start }: Props) {
     setBusy(true)
     setError('')
     try {
-      const response = await fetch('/api/review', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(visit),
-      })
-      const result = await response.json()
-      if (response.ok) return start(result, 'live')
-      setError(result.error)
-    } catch {
-      setError('The review could not finish. Your text is still here. Please try again.')
+      return start(await liveReview(visit), 'live', true)
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Review failed. Please try again.')
     }
     setBusy(false)
   }
@@ -83,7 +80,7 @@ export function Intake({ visit, setVisit, start }: Props) {
       <header className="app-header">
         <div className="app-frame">
           <Brand />
-          <span>Fictional visits only</span>
+          <span>{claims ? 'Claim audit · Fictional only' : 'Fictional visits only'}</span>
         </div>
       </header>
       <main className="app-frame">
@@ -115,10 +112,47 @@ export function Intake({ visit, setVisit, start }: Props) {
         </div>
         <div className="run">
           <div aria-live="polite">
-            {warning || error ? (
+            {locked ? (
+              <form
+                className="unlock"
+                onSubmit={async (e) => {
+                  e.preventDefault()
+                  setBusy(true)
+                  try {
+                    await unlock(code.trim())
+                    setAvailable(true)
+                    setClaims(true)
+                    setLocked(false)
+                    setError('')
+                    setCode('')
+                  } catch {
+                    setError('Could not unlock live review. Check your code and try again.')
+                  } finally {
+                    setBusy(false)
+                  }
+                }}
+              >
+                <input
+                  aria-label="Live access code"
+                  placeholder="Live access code"
+                  type="password"
+                  autoComplete="off"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                />
+                <button className="secondary" disabled={busy || !code.trim()}>
+                  Unlock live review
+                </button>
+                {error && <p className="alert">{error}</p>}
+              </form>
+            ) : warning || error ? (
               <p className="alert">{warning || error}</p>
             ) : busy ? (
-              <p>Comparing both documents. This can take up to a minute.</p>
+              <p>
+                {claims
+                  ? 'Checking individual claims against the conversation…'
+                  : 'Comparing both documents. This can take up to a minute.'}
+              </p>
             ) : available === false ? (
               <p>
                 Live review needs a server key.{' '}
@@ -135,7 +169,7 @@ export function Intake({ visit, setVisit, start }: Props) {
               <button
                 className={available === false ? 'primary' : 'secondary'}
                 disabled={busy}
-                onClick={() => start(replay as Analysis, 'replay')}
+                onClick={() => start({ ...replay, links } as Analysis, 'replay', !!available)}
               >
                 <Play />
                 Recorded example

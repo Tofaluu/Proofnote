@@ -11,10 +11,10 @@ export default defineConfig(({ mode }) => {
       {
         name: 'proofnote-api',
         configureServer(server) {
-          server.middlewares.use(api(key))
+          server.middlewares.use(api(key, mode !== 'baseline'))
         },
         configurePreviewServer(server) {
-          server.middlewares.use(api(key))
+          server.middlewares.use(api(key, mode !== 'baseline'))
         },
       },
     ],

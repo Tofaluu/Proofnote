@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { analyze } from '../server/gemini.ts'
 import { model } from '../server/client.ts'
+import { retryStage } from '../server/api.ts'
 import { reviewVisit } from '../server/fidelity.ts'
 import { ground } from '../src/domain/review.ts'
 
@@ -10,6 +11,18 @@ const visit = {
   note: 'Cough since Monday.',
 }
 const key = 'dummy-token'
+test('do not repeat requests refused by the provider', async (t) => {
+  const send = t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response('private provider error', { status: 402 }),
+  )
+  await assert.rejects(
+    retryStage(() => analyze(visit, key), Date.now()),
+    { status: 402 },
+  )
+  assert.equal(send.mock.callCount(), 1)
+})
 const check = {
   label: 'Onset',
   quote: 'Patient: The cough started Tuesday.',

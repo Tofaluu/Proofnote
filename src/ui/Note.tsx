@@ -3,6 +3,7 @@ import { ArrowUp, FileText } from 'lucide-react'
 import { pending, segments } from '../domain/review'
 import type { Issue, Review } from '../domain/types'
 import { status } from './Finding'
+import type { SourceLink } from '../domain/sources'
 
 type Props = {
   note: string
@@ -12,6 +13,9 @@ type Props = {
   active?: Issue
   jump: number
   select: (issue: Issue) => void
+  links: SourceLink[]
+  inspected?: SourceLink
+  inspect: (link: SourceLink) => void
 }
 
 function sectionText(text: string) {
@@ -21,9 +25,55 @@ function sectionText(text: string) {
     .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))
 }
 
-export function Note({ note, issues, review, original, active, select, jump }: Props) {
+// A flag may cover just one clause. Leave the rest of its sentence inspectable.
+function linkedText(text: string, start: number, { links, inspected, inspect }: Props) {
+  const pieces = []
+  let cursor = 0
+  for (const link of links) {
+    if (link.end <= start) continue
+    if (link.start >= start + text.length) break
+    const from = Math.max(0, link.start - start)
+    const to = Math.min(text.length, link.end - start)
+    const part = text.slice(from, to)
+    if (!part.trim()) continue
+    pieces.push(text.slice(cursor, from))
+    pieces.push(
+      <span
+        key={link.start}
+        className="rd-sentence"
+        role="button"
+        tabIndex={0}
+        aria-current={inspected === link}
+        onClick={() => inspect(link)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            inspect(link)
+          }
+        }}
+      >
+        {text[from - 1] !== undefined && text[from - 1] !== '\n' ? part : noteHeading(part)}
+      </span>,
+    )
+    cursor = to
+  }
+  pieces.push(text.slice(cursor))
+  return pieces
+}
+
+function noteHeading(part: string) {
+  return /^[\p{L}][\p{L} &/-]{1,42}$/u.test(part) ? <strong>{part}</strong> : sectionText(part)
+}
+
+export function Note(props: Props) {
+  const { note, issues, review, original, active, select, jump, inspected } = props
   const paper = useRef<HTMLElement>(null)
+  const previous = useRef<SourceLink | undefined>(undefined)
   useLayoutEffect(() => {
+    // Keep a clicked sentence under the pointer. Explicit jumps still scroll.
+    const picked = inspected && previous.current !== inspected
+    previous.current = inspected
+    if (picked) return
     const page = paper.current!
     const claim = page.querySelector('[aria-current="true"]')
     if (!claim) return
@@ -33,7 +83,7 @@ export function Note({ note, issues, review, original, active, select, jump }: P
       page.scrollTop +=
         mark.top - area.top - Math.min(area.height / 3, Math.max(20, area.height - mark.height - 32))
     }
-  }, [active, original, review, jump])
+  }, [active, original, review, jump, inspected])
 
   return (
     <article className="rd-paper rd-scroll" ref={paper} tabIndex={0} aria-label="Visit note">
@@ -45,8 +95,8 @@ export function Note({ note, issues, review, original, active, select, jump }: P
         </span>
       </div>
       <div className="rd-copy">
-        {segments(note, issues, original ? {} : review).map(({ issue, text }, i) => {
-          if (!issue) return sectionText(text)
+        {segments(note, issues, original ? {} : review).map(({ issue, text, start }, i) => {
+          if (!issue) return linkedText(text, start, props)
           const decision = review[issue.id]
           // Keep the marker with the final word without adding characters to the note.
           const tail = text.match(/\S{1,12}$/u)?.[0] ?? ''
@@ -87,15 +137,16 @@ export function Note({ note, issues, review, original, active, select, jump }: P
 }
 
 // When the marker leaves the paper, route its line to a return button at that edge.
-export function Connector({ id }: { id: number }) {
+export function Connector({ id }: { id?: number }) {
   const ref = useRef<SVGSVGElement>(null)
   const pin = useRef<HTMLButtonElement>(null)
   const [edge, setEdge] = useState<'above' | 'below' | null>(null)
 
   function returnToMarker() {
-    const claim = ref.current?.parentElement?.querySelector<HTMLElement>('.rd-claim[aria-current="true"]')
+    const claim = ref.current?.parentElement?.querySelector<HTMLElement>('.rd-copy [aria-current="true"]')
     claim?.focus({ preventScroll: true })
-    claim?.querySelector('sup')?.scrollIntoView({
+    const target = claim?.querySelector('sup') ?? claim
+    target?.scrollIntoView({
       block: 'center',
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     })
@@ -106,20 +157,24 @@ export function Connector({ id }: { id: number }) {
     const host = svg.parentElement!
     const page = host.querySelector('.rd-paper')!
     const detail = host.querySelector('.rd-detail')!
-    const marker = page.querySelector('[aria-current="true"] sup')
+    const marker = page.querySelector('[aria-current="true"] sup, .rd-sentence[aria-current="true"]')
     const path = svg.querySelector('path')!
     function position() {
       const source = detail.querySelector('.rd-evidence:has(.rd-source)')
       if (!marker || !svg.clientWidth) return path.removeAttribute('d')
       const frame = svg.getBoundingClientRect()
-      const a = marker.getBoundingClientRect()
+      const a = Array.from(marker.getClientRects()).at(-1) ?? marker.getBoundingClientRect()
       const left = page.getBoundingClientRect()
       const side = a.top < left.top ? 'above' : a.bottom > left.bottom ? 'below' : null
       if (side !== edge) setEdge(side)
       if (!source || side !== edge) return path.removeAttribute('d')
       const b = source.getBoundingClientRect()
-      const right = detail.getBoundingClientRect()
-      const top = Math.max(b.top, right.top)
+      const right = (source.closest('.rd-context') ?? detail).getBoundingClientRect()
+      const top = Math.max(
+        b.top,
+        right.top,
+        detail.querySelector('.rd-context > .rd-heading')?.getBoundingClientRect().bottom ?? 0,
+      )
       const bottom = Math.min(b.bottom, right.bottom)
       if (top >= bottom) return path.removeAttribute('d')
       const endX = b.left - frame.left
@@ -133,7 +188,7 @@ export function Connector({ id }: { id: number }) {
         return
       }
       const bend = left.right - frame.left - 14
-      const startX = a.left - frame.left + a.width / 2
+      const startX = (id ? a.left + a.width / 2 : a.right) - frame.left
       const startY = Math.min(a.bottom + 12, left.bottom - 1) - frame.top
       const corner = Math.max(0, Math.min(5, startY - (a.bottom - frame.top)))
       const handle = (endX - bend) * 0.6
@@ -162,8 +217,14 @@ export function Connector({ id }: { id: number }) {
         <path pathLength="1" />
       </svg>
       {edge && (
-        <button ref={pin} className="rd-pin" data-edge={edge} onClick={returnToMarker}
-          aria-label={`Jump to finding ${id} ${edge}`} title={`Finding ${id} is ${edge} · Jump back`}>
+        <button
+          ref={pin}
+          className="rd-pin"
+          data-edge={edge}
+          onClick={returnToMarker}
+          aria-label={`Jump to ${id ? 'finding ' + id : 'sentence'} ${edge}`}
+          title="Jump back to the note"
+        >
           <ArrowUp aria-hidden />
           {id}
         </button>

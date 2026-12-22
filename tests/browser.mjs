@@ -51,6 +51,14 @@ try {
   await page.getByText(/Live review needs/).waitFor()
   await click('Recorded example')
   await fits()
+  const claimSummary = page.locator('.rd-claim-details summary').first()
+  await claimSummary.click()
+  await page.locator('.rd-gap').waitFor()
+  assert.ok(
+    await button('Apply full edit').evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
+  )
+  await claimSummary.click()
+  await page.locator('.rd-gap').waitFor({ state: 'detached' })
   assert.ok(await button('Apply full edit').isDisabled())
   await page.locator('.rd-consent input').focus()
   await page.keyboard.press('Space')
@@ -63,7 +71,7 @@ try {
   await verifySources(0)
   const paper = page.locator('.rd-paper')
   const pin = page.locator('.rd-pin')
-  await paper.evaluate(el => el.scrollTop = el.scrollHeight)
+  await paper.evaluate((el) => (el.scrollTop = el.scrollHeight))
   await button('Jump to finding 1 above').waitFor()
   const noteBox = await paper.boundingBox()
   const pinBox = await pin.boundingBox()
@@ -73,7 +81,7 @@ try {
   await pin.waitFor({ state: 'detached' })
   assert.ok(await button('Apply full edit').isEnabled())
   await page.locator('.rd-marks button').last().click()
-  await paper.evaluate(el => el.scrollTop = 0)
+  await paper.evaluate((el) => (el.scrollTop = 0))
   await click('Jump to finding 7 below')
   await pin.waitFor({ state: 'detached' })
   await page.locator('.rd-marks button').first().click()
@@ -98,6 +106,25 @@ try {
   await page.locator('.preview details button').first().click()
   await click('Edit')
   await page.locator('.rd-draft textarea').fill('Custom text.')
+  assert.ok(
+    await page.locator('.rd-consent input').evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el
+    }),
+  )
+  const coffee = page.locator('.rd-sentence').filter({ hasText: 'One coffee' })
+  await coffee.press('Enter')
+  const claim = page.locator('.rd-filters button').last()
+  await claim.click()
+  assert.equal(await claim.getAttribute('aria-pressed'), 'true')
+  await click('All passages')
+  const passage = await page.locator('.rd-source mark').textContent()
+  assert.match(passage, /coffee/)
+  await page.locator('.rd-source').click()
+  assert.equal(await page.locator('.rd-full mark').textContent(), passage)
+  await click('Close full conversation')
+  await click('Back to finding 1')
+  assert.equal(await page.locator('.rd-draft textarea').inputValue(), 'Custom text.')
   await click('Next finding')
   await click('Finish edit')
   assert.equal(await page.locator('.rd-draft textarea').inputValue(), 'Custom text.')
@@ -127,8 +154,8 @@ try {
   assert.ok(await button('Copy draft').isDisabled())
   await page.locator('.preview .source summary').click()
   assert.ok(await page.locator('.preview .source div').isVisible())
-  await page.getByLabel('I compared the full note with the transcript.').check()
-  assert.ok(await button('Copy draft').isEnabled())
+  await page.getByText(/Copying manual edits requires live review/).waitFor()
+  assert.ok(await button('Copy draft').isDisabled())
   assert.equal(
     await page
       .locator('.preview details')
@@ -138,14 +165,8 @@ try {
   )
   assert.ok((await page.locator('.preview article').innerText()).includes('Updated text.'))
   assert.ok((await page.locator('.preview article').innerText()).includes('Product unconfirmed.'))
-  await click('Copy draft')
-  await page.getByText('Draft copied').waitFor()
   await page.getByLabel('Show changes').uncheck()
-  assert.equal(
-    await page.evaluate(() => window.copiedNote),
-    await page.locator('.preview article').textContent(),
-  )
-  assert.ok(!(await page.evaluate(() => window.copiedNote)).includes(replay.findings[2].noteQuote))
+  assert.ok(!(await page.locator('.preview article').textContent()).includes(replay.findings[2].noteQuote))
   await page.keyboard.press('Escape')
   await click('Change decision')
   await click('Edit')
@@ -166,6 +187,9 @@ try {
     await button('Recorded example').evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
   )
   await click('Recorded example')
+  await coffee.click()
+  assert.equal(await page.locator('.rd-sheet[open] .rd-source mark').textContent(), passage)
+  await page.keyboard.press('Escape')
   await click('Review 7 findings')
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0)
   await click('Full conversation')
@@ -204,6 +228,10 @@ try {
   fail = false
   await click('Run live review')
   await page.getByRole('heading', { name: 'No findings returned' }).waitFor()
+  await page.locator('.rd-sentence').click()
+  await page.getByText(/No passage linked/).waitFor()
+  await click('Full conversation')
+  await page.keyboard.press('Escape')
   await click('Preview note')
   assert.ok(await button('Copy draft').isDisabled())
   await page.getByLabel('I compared the full note with the transcript.').check()
@@ -284,13 +312,50 @@ try {
   await check()
   await click('Save edit')
   await click('Preview note')
+  await click('Edit a copy')
+  assert.equal(await page.getByLabel('Working note copy').inputValue(), 'Seen later today.')
+  await click('Cancel')
   assert.ok(await button('Copy draft').isDisabled())
+  fail = true
+  await click('Check manual edits')
+  await page.getByText(/Check unavailable/).waitFor()
+  assert.ok(await button('Copy draft').isDisabled())
+  fail = false
+  response = { results: [{ id: 1, verdict: 'changed' }] }
+  await click('Check manual edits')
+  await button('Review edit 1').waitFor()
+  assert.ok(await button('Copy draft').isDisabled())
+  await click('Review edit 1')
+  await page.keyboard.press('Escape')
+  await click('Preview note')
+  response = { results: [{ id: 1, verdict: 'supported' }] }
+  await click('Check manual edits')
   await page.getByLabel('I compared the full note with the transcript.').check()
   assert.ok(await button('Copy draft').isEnabled())
+  await click('Copy draft')
+  await page.getByText('Draft copied').waitFor()
+  assert.equal(await page.evaluate(() => window.copiedNote), 'Seen later today.')
   await click('Close preview')
   await click('Undo')
   await click('Preview note')
   assert.ok(await button('Copy draft').isDisabled())
+  await click('Edit a copy')
+  const full = page.getByLabel('Working note copy')
+  assert.equal(await full.inputValue(), visit.note)
+  await full.fill('MRN: 123456')
+  assert.ok(await button('Save and rerun review').isDisabled())
+  const revised = 'Seen later today. Follow-up discussed.'
+  await full.fill(revised)
+  fail = true
+  await click('Save and rerun review')
+  await page.getByText(/Your copy and previous review/).waitFor()
+  assert.equal(await full.inputValue(), revised)
+  fail = false
+  response = { findings: [] }
+  await click('Save and rerun review')
+  await page.locator('.rd-copy').filter({ hasText: revised }).waitFor()
+  assert.deepEqual(requests.at(-1), { ...visit, note: revised })
+  assert.equal(await page.locator('.rd-claim').count(), 0)
   assert.deepEqual(errors, [])
   console.log('Custom visit, identifier guard, retry, clean and urgent states passed')
 } finally {

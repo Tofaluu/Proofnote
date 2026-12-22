@@ -1,16 +1,19 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, List, Undo2, X } from 'lucide-react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, ChevronLeft, ChevronRight, List, Undo2, X } from 'lucide-react'
+import { linkSources, type SourceLink } from '../domain/sources'
 import { Brand } from '../Brand'
 import { pending, unresolved } from '../domain/review'
 import type { Decision, Issue, Review, Visit } from '../domain/types'
 import { Finding, status } from './Finding'
 import { Connector, Note } from './Note'
 import { Conversation, Popup } from './Transcript'
+import { ClaimEvidence } from './ClaimEvidence'
 import './review.css'
 
 type Props = {
   visit: Visit
   issues: Issue[]
+  links?: SourceLink[]
   review: Review
   onDecide: (id: number, decision: Decision) => void
   onUndo: () => void
@@ -24,6 +27,7 @@ type Props = {
 export function ReviewDesk({
   visit,
   issues,
+  links,
   review,
   onDecide,
   onUndo,
@@ -37,6 +41,8 @@ export function ReviewDesk({
   const [sheet, setSheet] = useState(false)
   const [popup, setPopup] = useState<'guide' | 'list' | 'transcript' | null>(null)
   const [original, setOriginal] = useState(false)
+  const sources = useMemo(() => links ?? linkSources(visit, []), [links, visit])
+  const [inspected, inspect] = useState<SourceLink>()
   const [id, setId] = useState(() => (issues.find((issue) => issue.urgent) ?? issues[0])?.id)
   const [notice, setNotice] = useState('')
   const [drafts, setDrafts] = useState<Record<number, string | undefined>>({})
@@ -63,6 +69,7 @@ export function ReviewDesk({
 
   useLayoutEffect(() => {
     if (focusId !== null) {
+      inspect(undefined)
       setId(focusId)
       setJump((n) => n + 1)
       setSheet(true)
@@ -71,10 +78,12 @@ export function ReviewDesk({
   }, [focusId])
 
   useLayoutEffect(() => {
-    if (detail.current) detail.current.scrollTop = 0
-  }, [id, decision, focusId])
+    detail.current?.scrollTo(0, 0)
+    detail.current?.querySelectorAll('.rd-scroll').forEach((el) => el.scrollTo(0, 0))
+  }, [id, decision, focusId, inspected])
 
   function select(issue: Issue) {
+    inspect(undefined)
     setNotice('')
     setId(issue.id)
     setJump((n) => n + 1)
@@ -110,6 +119,7 @@ export function ReviewDesk({
 
   function undo() {
     if (undoId === undefined) return
+    inspect(undefined)
     onUndo()
     setId(undoId)
     setOriginal(false)
@@ -155,10 +165,25 @@ export function ReviewDesk({
           </button>
         </div>
       )}
-      {active ? (
+      {inspected ? (
+        <div className="rd-inspect" key={inspected.start}>
+          <div className="rd-line">
+            <h2>Source check</h2>
+            {active && (
+              <button className="rd-btn" onClick={() => select(active)}>
+                <ArrowLeft />
+                Back to finding {active.id}
+              </button>
+            )}
+          </div>
+          <p className="rd-selected">{visit.note.slice(inspected.start, inspected.end)}</p>
+          <ClaimEvidence link={inspected} transcript={visit.transcript} />
+        </div>
+      ) : active ? (
         <Finding
           key={id + '-' + decision?.action + '-' + decision?.text}
           issue={active}
+          links={sources}
           visit={visit}
           draft={drafts[id]}
           setDraft={setDraft}
@@ -180,9 +205,11 @@ export function ReviewDesk({
   return (
     <div className="rd">
       <span role="status" className="rd-sr-only">
-        {active
-          ? 'Finding ' + active.id + ' of ' + total + '. ' + active.title
-          : 'No findings returned. Check the entire note.'}
+        {inspected
+          ? 'Source check. ' + inspected.sources.length + ' linked passages.'
+          : active
+            ? 'Finding ' + active.id + ' of ' + total + '. ' + active.title
+            : 'No findings returned. Check the entire note.'}
       </span>
       <header className="app-header">
         <div className="app-frame">
@@ -227,7 +254,7 @@ export function ReviewDesk({
                     aria-label={'Finding ' + issue.id + ', ' + issue.title}
                     title={issue.title}
                     data-open={pending(issue, review[issue.id])}
-                    aria-current={issue === active}
+                    aria-current={!inspected && issue === active}
                     onClick={() => select(issue)}
                   >
                     {issue.id}
@@ -238,20 +265,32 @@ export function ReviewDesk({
             </nav>
           )}
         </div>
-        <div className="rd-body">
+        <div className="rd-body" data-inspecting={!!inspected}>
           <Note
             note={visit.note}
             issues={issues}
             review={review}
             original={original}
-            active={active}
+            active={inspected ? undefined : active}
+            links={sources}
+            inspected={inspected}
+            inspect={(link) => {
+              inspect(link)
+              setSheet(true)
+              setNotice('')
+            }}
             jump={jump}
             select={select}
           />
           {!mobile && (
             <>
               {panel}
-              {active && <Connector key={id} id={id} />}
+              {(active || inspected) && (
+                <Connector
+                  key={inspected ? 'source' + inspected.start : id}
+                  id={inspected ? undefined : id}
+                />
+              )}
             </>
           )}
         </div>
@@ -273,19 +312,15 @@ export function ReviewDesk({
           </button>
         )}
         <footer className="rd-line">
-          <span>
-            {mode === 'replay' ? 'Fictional replay' : 'Fictional visit'} · Verify against the source
-          </span>
+          <span>{mode === 'replay' ? 'Replay' : 'Live'} · Select any sentence to check its source</span>
           <button onClick={() => onExit(!!unfinished)}>New visit</button>
         </footer>
       </main>
-      {mobile && sheet && active && (
+      {mobile && sheet && (active || inspected) && (
         <Popup title="Evidence review" sheet close={() => setSheet(false)}>
           <div className="rd-line rd-sheetbar">
-            {arrows}
-            <span>
-              Finding {index + 1} of {total}
-            </span>
+            {!inspected && arrows}
+            <span>{inspected ? 'Sentence evidence' : 'Finding ' + (index + 1) + ' of ' + total}</span>
             <button onClick={() => setSheet(false)}>
               Close <X />
             </button>
@@ -319,8 +354,8 @@ export function ReviewDesk({
         <Popup title="Review guide" close={() => setPopup(null)}>
           <div className="rd-scroll rd-guide">
             <p>
-              Select a numbered passage to compare it with the transcript. The findings list includes passages
-              that couldn’t be linked.
+              Select any sentence to see its linked passages. Numbered passages open AI findings. The findings
+              list includes passages that couldn’t be linked.
             </p>
             <p>
               Open a quote to read it in context. Compare all the evidence before confirming a shared edit.

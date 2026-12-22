@@ -1,37 +1,43 @@
 # Proofnote
 
-**Try it** with Node 24. Run `npm ci`, then `npm run dev`. Choose **Recorded example** and open finding 2. Whose blood pressure did the draft record?
+**[Try Proofnote](https://dayone-ashy.vercel.app/)** · The recorded example is public. Live review requires an access code.
 
-For live review, put `GEMINI_API_KEY=your_key` in `.env.local` and restart. Both texts go to Gemini. **Fictional data only.** Run `npm test` for unit tests, `npm run test:browser` with Chrome, or `npm run build` then `npm run preview` for the production build.
+**Whose blood pressure is in the note?** Open the recorded example and select finding 2. The reading is in the transcript, but the patient’s sister was testing the cuff.
+
+**Run locally** with Node 24, `npm ci` and `npm run dev`. The recorded example uses saved findings and citations. For live review, set `GEMINI_API_KEY` in `.env.local` and restart. **Use fictional data only.** Live review sends the transcript and draft to Gemini.
 
 ## Problem
 
-A clinician reviewing an AI draft sees a plausible blood pressure reading. The patient’s sister took it while testing the cuff. The number alone gives no reason to search a long transcript for the right speaker.
+A clinician signing an AI-generated visit note can miss a plausible detail attributed to the wrong person. Searching a long transcript for the number alone won’t reveal the mistake.
 
 ## Solution
 
-Proofnote connects disputed wording to the conversation. Check who spoke, compare the proposed correction and decide what stays. If a patient can’t identify a medication, write that uncertainty into the note. Preview every change before copying. Nothing is filed.
+Select a sentence to see the passages behind each claim. Open a numbered flag to keep, correct or defer the wording. Clinicians can also edit a copy of the whole note and rerun review. Manual edits require a live check before copying. Nothing is filed.
 
 ## Technical approach
 
-A local Vite server asks Gemini to compare the transcript and draft in both directions. A separate call checks proposed edits against the transcript without seeing the first explanation. If that check fails, the clinician can still review the evidence. Zod checks response structure. TypeScript links unique quotes and blocks overlapping edits. React keeps the original for undo. Replay uses saved responses, including an earlier first prompt. Changing either document disables replay.
+React preserves the original note. Gemini checks for discrepancies and omissions, links claims to transcript lines and looks for missing context. TypeScript validates references and groups overlapping findings before Gemini proposes a correction. A separate call checks edits without seeing the first explanation.
 
 ## How I built with AI
 
-Codex agents built the UI and server in parallel. Gemini and Claude Opus reviewed the flow. One suggested edit turned “as far as I know” into a definite statement. I added the second check and tested it on unseen edits. You can see the rejected suggestion’s evidence in finding 4.
+I used Codex for the interface, server and tests, then Gemini and Claude Opus for playtesting. One proposed edit turned “as far as I know” into a definite statement. I added the edit check so Proofnote can withhold a rewrite while still showing the evidence.
 
 ## Impact
 
-I’d measure errors left in the final note, errors introduced and review time against unaided review. In [ten unseen fictional visits](evaluation/README.md), Proofnote found all eight expected discrepancies and marked one routine issue urgent. An earlier run missed three urgency flags.
+I’d compare review time and errors left or introduced in final notes against unaided review. In an [earlier test of simulated visits](evaluation/README.md), an AI grader judged 1,061 of 1,116 linked excerpts fully supported. Another 37 had no citation. No clinician validated those judgments.
 
 ## Limitations and risks
 
-Both calls use the same model and can share a mistake. A quote proves only that the words appeared. Priority flags notify nobody. Acknowledging one keeps copying off. A clinician can resolve a linked conflict by writing and verifying a correction. Proofnote cannot verify that correction, audio, chart data or anonymity. Refresh clears the session.
+The same model can repeat a mistake across checks. A citation can support only part of a sentence. Live review may flag a discrepancy without suggesting a fix. Priority flags notify nobody. Proofnote cannot check audio, chart data or anonymity. Refresh clears the session.
 
 ## Next steps
 
-With two weeks, I’d have clinicians label difficult fictional visits, compare final notes with and without Proofnote and investigate every harmful change. Real use requires privacy review and a tested escalation process.
+With two weeks, I’d have clinicians independently review difficult cases, compare final notes with and without Proofnote, and investigate harmful changes. Clinical use would also require privacy review and a tested escalation process.
 
 ## Time spent
 
-I estimate about 1 hour of active work on mockups, design reviews and sprint planning. Implementation, testing and documentation ran from about 3:50 to 5:12 p.m. That brings the total to roughly 2 hours 20 minutes before recording.
+I estimate about 3 hours of active work before recording. Design and sprint planning took about an hour. I spent another 2 hours building, testing and writing the README, working on and off between about 4 p.m. and 7:22 p.m. ET.
+
+---
+
+Run `npm test` for unit tests, `npm run test:browser` with Chrome, and `npm run build` followed by `npm run preview` to try the production build.

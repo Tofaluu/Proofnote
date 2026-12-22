@@ -1,6 +1,6 @@
 # Proofnote
 
-**[Try Proofnote](https://dayone-ashy.vercel.app/)** · The recorded example is public. Live review requires an access code.
+**[Try Proofnote](https://proofnote-demo.vercel.app/)** · The recorded example is public. Live review requires an access code.
 
 **Whose blood pressure is in the note?** Open the recorded example and select finding 2. The reading is in the transcript, but the patient’s sister was testing the cuff.
 
@@ -38,7 +38,7 @@ With two weeks, I’d ask clinicians to review simulated notes with and without 
 
 ## Time spent
 
-I estimate about 3 hours of active work before recording. About an hour went into design and planning, followed by 2 hours of development and testing on and off between 4 p.m. and 7:22 p.m. ET.
+I spent slightly over 3 hours of active work on this assignment, including the recording. Roughly an hour went into design and planning, followed by about two hours of development and testing, spread across several sessions.
 
 ---
 
